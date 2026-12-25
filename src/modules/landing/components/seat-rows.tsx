@@ -29,7 +29,7 @@ export const SeatRows = ({ chair, sits, mine }: Props) => (
         const left = i * PITCH - PITCH / 2 + (row % 2) * (PITCH / 2) - 12;
         const look = sits(seat);
         return (
-          <g key={seat} style={{ '--at': seat } as CSSProperties}>
+          <g key={seat}>
             {look && (
               <g className={seat === mine?.seat ? 'sits sits-mine' : 'sits'}>
                 <svg x={left - 6} y={top - 68} width={72} height={104} viewBox="0 0 48 69.3">

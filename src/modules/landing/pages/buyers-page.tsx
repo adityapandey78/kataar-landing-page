@@ -12,11 +12,13 @@ import { OtherEnd } from '@/modules/landing/components/other-end';
 import { PersonDrawing } from '@/modules/landing/components/person';
 import { Strip } from '@/modules/landing/components/strip';
 import { WhatsOn } from '@/modules/landing/components/whats-on';
-import { useYou, YouProvider } from '@/modules/landing/components/you';
+import { useQueue, useYou, YouProvider } from '@/modules/landing/components/you';
 import { YourTurn } from '@/modules/landing/components/your-turn';
 import { FIRST_DRAWN } from '@/modules/landing/constants';
 import { seatWords } from '@/modules/landing/helpers/sale';
+import { useGlide } from '@/modules/landing/hooks/use-glide';
 import { useStops } from '@/modules/landing/hooks/use-stops';
+import { useWalk } from '@/modules/landing/hooks/use-walk';
 import '@/modules/landing/landing.css';
 import '@/modules/landing/buyers.css';
 
@@ -43,12 +45,13 @@ export const BuyersPage = () => (
 );
 
 function YourStrip() {
-  const { ahead, moved, turn, seat, step, takeTurn, arrive } = useYou();
-  // Everybody moves up with each section that comes along
+  const { ahead, moved } = useQueue();
+  const { turn, seat, hurry, takeTurn, arrive } = useYou();
+  useGlide();
+  useWalk(() => hurry(1));
   useStops(({ dataset }) => {
     if (dataset.turn !== undefined) takeTurn();
     if (dataset.draw !== undefined) arrive(FIRST_DRAWN);
-    else step();
   });
   return <Strip says={saysOf(ahead, turn, seat)} ahead={!turn} behind={30} moved={moved} />;
 }

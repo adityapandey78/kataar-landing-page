@@ -42,3 +42,12 @@ Without it they open `/soon`. It is read when the site is built, so build again 
 - `src/common`: what comes from the app's own design: buttons, the ticket, the posters, the sounds, the city list.
 
 Colours and type are the app's. When one of them changes there, change it here too.
+
+## How things move
+
+The scroll plays every scene, forwards and back, with [GSAP](https://gsap.com) and its ScrollTrigger. [Lenis](https://lenis.dev) makes a mouse wheel glide.
+
+- `hooks/use-scroll-scene.ts` sets a scene up. Three scenes stay on the screen while they play: they stand in a `.hold` (`landing.css`), which is plain `position: sticky`.
+- `hooks/use-walk.ts` moves the queue along, one step for each new bit of the page, and never back.
+- The scroll changes only `transform` and `opacity`. Headings and buttons are never hidden by a scene.
+- With reduced motion, and without JavaScript, nothing is held and every scene stands there finished.

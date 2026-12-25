@@ -1,12 +1,12 @@
 'use client';
 
-import { type CSSProperties, useState } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useState } from 'react';
 import { Button } from '@/common/components/button';
 import { play } from '@/common/helpers/sound';
-import { useEvery } from '@/common/hooks/use-every';
 import { Person } from '@/modules/landing/components/person';
 import { lookOf } from '@/modules/landing/helpers/crowd';
-import { useScene } from '@/modules/landing/hooks/use-scene';
+import { useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
 
 const ORDERS = [
   { name: 'Aarohi Deshpande', seat: 'A1', email: 'aarohi.deshpande@example.com' },
@@ -18,18 +18,18 @@ const ORDERS = [
   { name: 'Meher Irani', seat: 'C2', email: 'meher.irani@example.com' },
   { name: 'Tenzin Bhutia', seat: 'C6', email: 'tenzin.bhutia@example.com' },
 ];
-/** These come in by themselves. The others are for the visitor to sell. */
-const BY_THEMSELVES = 5;
-const SALE_MS = 620;
+/** These are sold already, and leave after the show. The others are for the visitor to sell. */
+const CAME = 5;
 
 /** The queue turned on its side: whoever bought is a row with an email. */
 export function OrdersList() {
-  const [list, played] = useScene<HTMLDivElement>();
-  const [came, setCame] = useState(0);
+  const [left, setLeft] = useState(0);
   const [sold, setSold] = useState<number | null>(null);
-  useEvery(SALE_MS, played === 'play' && sold === null && came < BY_THEMSELVES, () => setCame((count) => count + 1));
-  // At rest, and without JavaScript, they are all there
-  const shown = sold ?? (played === 'rest' || came === BY_THEMSELVES ? BY_THEMSELVES : came);
+  const list = useScrollScene<HTMLDivElement>((file) => {
+    const leave = ({ progress }: ScrollTrigger) => setLeft(Math.round(progress * CAME));
+    ScrollTrigger.create({ trigger: file, start: 'top 40%', end: 'bottom 70%', onUpdate: leave, onRefresh: leave });
+  });
+  const shown = sold ?? CAME;
   const full = shown === ORDERS.length;
   return (
     <section aria-labelledby="orders-title" data-stop data-rest className="on-paper full orders">
@@ -51,7 +51,7 @@ export function OrdersList() {
           <output className="font-bold">{sold !== null && sold > 0 && (full ? 'Eight seats, eight emails.' : 'Sold. One more email.')}</output>
         </div>
       </div>
-      <div ref={list} data-scene={played} className="orders-file">
+      <div ref={list} className="orders-file">
         <p className="mb-3 flex justify-between gap-4 font-bold">
           <span>Orders</span>
           <span>Sample data</span>
@@ -66,7 +66,7 @@ export function OrdersList() {
           </thead>
           <tbody>
             {ORDERS.map(({ name, seat, email }, i) => (
-              <tr key={email} data-sold={i < shown} aria-hidden={i >= shown} style={{ '--i': i } as CSSProperties}>
+              <tr key={email} data-sold={i < shown} data-left={i < left} aria-hidden={i >= shown}>
                 <td>
                   <Person bust look={lookOf(i + 2, 'paper')} />
                   <b>{name}</b>

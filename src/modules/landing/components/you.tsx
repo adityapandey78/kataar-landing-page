@@ -7,11 +7,14 @@ import { aheadAt, HOP_MS, hurried, type Place, readPlace } from '@/modules/landi
 
 const KEY = 'example-place';
 
-interface You {
+interface Queue {
   /** How many are ahead of the visitor in the example queue. */
   ahead: number;
   /** How often the queue took a step. */
   moved: number;
+}
+
+interface You {
   /** The visitor is at the counter. */
   turn: boolean;
   /** The seat they have paid for, with pretend money. */
@@ -20,17 +23,24 @@ interface You {
   hurry(by: number): void;
   /** The place out of the draw, unless the queue has come further already. */
   arrive(place: number): void;
-  step(): void;
   takeTurn(): void;
   sit(seat: number | null): void;
 }
 
 const YouContext = createContext<You | null>(null);
+/** By itself, because it changes with every step: the ticket and the seat map need not know. */
+const QueueContext = createContext<Queue | null>(null);
 
 export function useYou(): You {
   const you = use(YouContext);
   if (!you) throw new Error('useYou needs a YouProvider above it');
   return you;
+}
+
+export function useQueue(): Queue {
+  const queue = use(QueueContext);
+  if (!queue) throw new Error('useQueue needs a YouProvider above it');
+  return queue;
 }
 
 /** The visitor's place in the example queue. The tab keeps it, and it moves by the clock: closing the page changes nothing, which is what the page is about. */
@@ -96,12 +106,16 @@ export function YouProvider({ children }: { children: ReactNode }) {
         if (first) put({ ahead: drawn - 1, since: Date.now() });
         else step();
       },
-      step,
       takeTurn: () => setTurn(true),
       sit,
     }),
     [put, step],
   );
-  const you = useMemo(() => ({ ahead, moved, turn, seat, ...acts }), [ahead, moved, turn, seat, acts]);
-  return <YouContext value={you}>{children}</YouContext>;
+  const you = useMemo(() => ({ turn, seat, ...acts }), [turn, seat, acts]);
+  const queue = useMemo(() => ({ ahead, moved }), [ahead, moved]);
+  return (
+    <YouContext value={you}>
+      <QueueContext value={queue}>{children}</QueueContext>
+    </YouContext>
+  );
 }

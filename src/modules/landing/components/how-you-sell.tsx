@@ -17,7 +17,7 @@ const PLAN = (
       STAGE
     </text>
     {ROWS.map((seats, row) => (
-      <g key={seats} className="drawn" style={{ '--at': row } as CSSProperties}>
+      <g key={seats} className="drawn">
         {Array.from({ length: seats }, (_, seat) => {
           const across = seat - (seats - 1) / 2;
           // oxlint-disable-next-line react/no-array-index-key -- they stay where they are
@@ -25,7 +25,7 @@ const PLAN = (
         })}
       </g>
     ))}
-    <g className="drawn" style={{ '--at': ROWS.length } as CSSProperties}>
+    <g className="drawn">
       <path fill="#f8b617" d="M28 222h184v46H28z" />
       <text x="120" y="252" textAnchor="middle" fontSize="19" fill="#0a090b" className="font-extrabold">
         Standing

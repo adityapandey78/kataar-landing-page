@@ -32,16 +32,16 @@ export const Counter = ({ className = '' }: { className?: string }) => (
   </svg>
 );
 
-/** `hours`: how far the small hand is, as on a clock. */
-export const Clock = ({ hours, className = '' }: { hours: number; className?: string }) => (
+/** Stands at noon. */
+export const Clock = ({ className = '' }: { className?: string }) => (
   <svg aria-hidden viewBox="-150 -150 300 300" className={`clock ${className}`}>
     <circle r="150" fill="#0a090b" />
     <circle r="130" fill="#f8f3ea" />
     {HOURS.map((hour) => (
       <rect key={hour} x="-5" y="-118" width="10" height={hour % 3 ? 14 : 26} rx="5" fill="#0a090b" transform={`rotate(${hour * 30})`} />
     ))}
-    <rect x="-9" y="-66" width="18" height="78" rx="9" fill="#ff3d7f" style={{ transform: `rotate(${hours * 30}deg)` }} />
-    <rect x="-7" y="-100" width="14" height="112" rx="7" fill="#0a090b" style={{ transform: `rotate(${hours * 360}deg)` }} />
+    <rect x="-9" y="-66" width="18" height="78" rx="9" fill="#ff3d7f" className="hand" data-turns={1 / 12} />
+    <rect x="-7" y="-100" width="14" height="112" rx="7" fill="#0a090b" className="hand" data-turns={1} />
     <circle r="13" fill="#0a090b" />
   </svg>
 );

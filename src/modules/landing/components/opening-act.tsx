@@ -1,12 +1,13 @@
 'use client';
 
+import { gsap } from 'gsap';
 import type { CSSProperties } from 'react';
 import { OpenStore } from '@/modules/landing/components/open-store';
 import { Person } from '@/modules/landing/components/person';
 import { useShow } from '@/modules/landing/components/show';
 import { Sign } from '@/modules/landing/components/sign';
 import { lookOf } from '@/modules/landing/helpers/crowd';
-import { useScene } from '@/modules/landing/hooks/use-scene';
+import { useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
 
 const ANSWERS = [
   { question: 'What does it cost?', answer: "Opening a store is free. You pay us 2% of each ticket sold. The buyer pays a 3% booking fee. GST is added to both." },
@@ -20,10 +21,13 @@ const ROWS = [24, 19, 15, 11, 8];
 /** The house as the visitor would see it from the stage, under the name they typed. */
 export function OpeningAct() {
   const { name } = useShow();
-  const [stage, played] = useScene<HTMLDivElement>();
+  const stage = useScrollScene<HTMLDivElement>((_, { scrub }) => {
+    const opens = gsap.timeline({ scrollTrigger: { trigger: '.house', start: 'top 95%', end: 'bottom bottom', scrub } });
+    for (const [curtain, side] of [['.curtain-left', -100], ['.curtain-right', 100]] as const) opens.fromTo(curtain, { x: 0, xPercent: 0 }, { xPercent: side }, 0);
+  });
   return (
     <section aria-labelledby="act-title" data-stop data-last className="on-deep relative overflow-clip">
-      <div ref={stage} data-scene={played} className="act">
+      <div ref={stage} className="act">
         <Sign name={name} />
         <div className="wide act-words">
           <h2 id="act-title" className="headline">
@@ -43,9 +47,9 @@ export function OpeningAct() {
               ))}
             </div>
           ))}
+          <div className="curtain curtain-left" />
+          <div className="curtain curtain-right" />
         </div>
-        <div aria-hidden className="curtain" />
-        <div aria-hidden className="curtain curtain-right" />
       </div>
       <p className="sr-only">The house seen from the stage, full of people, with four pasted notices.</p>
       <dl className="wide notices">

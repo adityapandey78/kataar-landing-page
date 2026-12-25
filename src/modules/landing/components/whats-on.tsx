@@ -1,13 +1,13 @@
 'use client';
 
+import { gsap } from 'gsap';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
 import { ButtonLink } from '@/common/components/button';
 import { appLink } from '@/common/helpers/app-link';
 import { Ink, type Print } from '@/modules/landing/components/inks';
 import { Mark } from '@/modules/landing/components/logo';
 import { Person } from '@/modules/landing/components/person';
-import { useScene } from '@/modules/landing/hooks/use-scene';
+import { useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
 
 /** Set to one width, so that the three words stand as a block. */
 const WIDTH = 1_000;
@@ -19,23 +19,27 @@ const WORDS: { print: Print; size: number; tile: number }[] = [
 /** Of the letters' height, as a part of the font size. */
 const CAP = 0.7;
 const HEADS = Array.from({ length: 7 }, (_, i) => i);
+/** How much wider the curtain hangs before it opens. */
+const CLOSED = 1.9;
 const DARK = { head: '#232026', body: '#232026' };
 
 /** The curtain of the logo opens on what there is to see. */
 export function WhatsOn() {
-  const [scene, played] = useScene<HTMLDivElement>();
+  const scene = useScrollScene<HTMLDivElement>((programme, { scrub }) => {
+    gsap.from('.programme-curtain', { scaleX: CLOSED, scrollTrigger: { trigger: programme, start: 'top 80%', end: 'top 10%', scrub } });
+  });
   return (
     <section aria-labelledby="on-title" data-stop data-rest className="night relative overflow-clip">
-      <div ref={scene} data-scene={played} className="programme">
+      <div ref={scene} className="programme">
         <Mark className="programme-curtain" />
         <h2 id="on-title" className="headline programme-title">
           So, what's on?
         </h2>
         <div className="programme-words">
-          {WORDS.map(({ print, size, tile }, i) => {
+          {WORDS.map(({ print, size, tile }) => {
             const height = Math.round(size * CAP);
             return (
-              <Link key={print} href={appLink(`/explore/${print}`)} aria-label={print[0]!.toUpperCase() + print.slice(1)} style={{ '--i': i } as CSSProperties}>
+              <Link key={print} href={appLink(`/explore/${print}`)} aria-label={print[0]!.toUpperCase() + print.slice(1)}>
                 <svg aria-hidden viewBox={`0 0 ${WIDTH} ${height + 8}`}>
                   <Ink print={print} size={tile} />
                   <text x="0" y={height + 2} fontSize={size} textLength={WIDTH} lengthAdjust="spacingAndGlyphs" fill={`url(#ink-${print})`}>

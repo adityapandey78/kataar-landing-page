@@ -3,10 +3,6 @@
 @layer components {
   /* Noon */
 
-  .slam {
-    width: fit-content;
-    transform-origin: 0 80%;
-  }
   .noon-street {
     flex: 1 0 17rem;
     overflow: clip visible;
@@ -26,9 +22,6 @@
     right: calc(2vw + 60cqh);
     top: 3cqh;
     height: 32cqh;
-    rect {
-      transition: transform 700ms var(--ease-in-out);
-    }
   }
   .lane-back,
   .lane-middle,
@@ -657,6 +650,14 @@
     }
   }
 
+  /* Nothing shows above the counter that it comes out of */
+  .feeds {
+    clip-path: inset(0 -2rem -3rem);
+  }
+  .slot {
+    clip-path: inset(0 -3rem -6rem);
+  }
+
   /* The programme */
 
   .programme {
@@ -675,6 +676,7 @@
     top: 0;
     height: 100%;
     width: auto;
+    transform-origin: 0 50%;
   }
   .programme-foot {
     display: flex;
@@ -792,10 +794,6 @@
     top: 16cqh;
     right: max(9vw, 6rem);
     height: 74cqh;
-    > span {
-      display: block;
-      height: 100%;
-    }
     svg {
       height: 100%;
       width: auto;
@@ -814,9 +812,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .slam {
-    animation: slam 200ms var(--drop) 520ms backwards;
-  }
   .shut[open] {
     .shut-half {
       animation: shut-upper 190ms var(--drop);
@@ -847,83 +842,8 @@
       animation: none;
     }
   }
-
-  .draw[data-scene="ready"] .draw-paper {
-    opacity: 0;
-  }
-  .draw[data-scene="play"] .draw-paper {
-    animation: paper 260ms var(--ease-out) backwards;
-    animation-delay: calc(var(--i) * 60ms);
-  }
-
-  .feeds {
-    overflow: clip visible;
-    clip-path: inset(0 -2rem -3rem);
-  }
-  .feeds[data-scene="ready"] > * {
-    transform: translateY(-104%);
-  }
-  .feeds[data-scene="play"] > * {
-    animation: feed 900ms linear;
-  }
-
-  .slot[data-scene] {
-    clip-path: inset(0 -3rem -6rem);
-  }
-  .slot[data-scene="ready"] .slot-ticket {
-    transform: translateY(-101%);
-  }
-  .slot[data-scene="play"] .slot-ticket {
-    animation: feed 1.1s linear;
-  }
-
-  .programme[data-scene="ready"] a {
-    transform: translateY(110%);
-    opacity: 0;
-  }
-  .programme[data-scene="play"] a {
-    animation: rise-up 520ms var(--ease-out) backwards;
-    animation-delay: calc(var(--i) * 110ms);
-  }
-  .programme[data-scene="ready"] .programme-curtain {
-    transform: scaleX(1.5);
-  }
-  .programme-curtain {
-    transform-origin: 0 50%;
-    transition: transform 700ms var(--ease-in-out);
-  }
-
-  /* One after another they look up */
-  .waiting[data-scene="play"] svg {
-    animation: hop-even 320ms var(--ease-in-out);
-    animation-delay: calc(var(--i) * 130ms + 200ms);
-  }
-
-  /* From the counter to the edge of the street, in five steps */
-  .next-you[data-scene="ready"] {
-    visibility: hidden;
-  }
-  .next-you[data-scene="play"] {
-    animation: walk 1.8s steps(5, jump-start) 500ms backwards;
-    > span {
-      animation: hop-even 360ms var(--ease-in-out) 500ms 5;
-    }
-  }
-
-  .hindi[data-scene="ready"] .hindi-sign {
-    opacity: 0;
-  }
-  .hindi[data-scene="play"] .hindi-sign {
-    animation: hook 1.5s linear backwards;
-    animation-delay: calc(var(--i) * 260ms);
-  }
 }
 
-@keyframes walk {
-  from {
-    transform: translateX(-58vw);
-  }
-}
 @keyframes shut-upper {
   from {
     transform: translateY(-101%);
@@ -937,64 +857,5 @@
 @keyframes phone {
   from {
     transform: translateY(100%);
-  }
-}
-@keyframes paper {
-  from {
-    transform: scaleY(0);
-  }
-}
-/* Three pulls, as a printer does it */
-@keyframes feed {
-  0% {
-    transform: translateY(-101%);
-    animation-timing-function: var(--ease-out);
-  }
-  30%,
-  38% {
-    transform: translateY(-62%);
-    animation-timing-function: var(--ease-out);
-  }
-  62%,
-  70% {
-    transform: translateY(-24%);
-    animation-timing-function: var(--ease-out);
-  }
-  100% {
-    transform: none;
-  }
-}
-@keyframes rise-up {
-  from {
-    transform: translateY(110%);
-    opacity: 0;
-  }
-}
-/* Dropped onto the cord: it stops dead, and swings itself still */
-@keyframes hook {
-  0% {
-    transform: translateY(-130%);
-    opacity: 0;
-    animation-timing-function: var(--drop);
-  }
-  16% {
-    transform: none;
-    opacity: 1;
-    animation-timing-function: ease-out;
-  }
-  32% {
-    transform: rotate(7deg);
-    animation-timing-function: ease-in-out;
-  }
-  56% {
-    transform: rotate(-4deg);
-    animation-timing-function: ease-in-out;
-  }
-  78% {
-    transform: rotate(1.6deg);
-    animation-timing-function: ease-in-out;
-  }
-  100% {
-    transform: none;
   }
 }

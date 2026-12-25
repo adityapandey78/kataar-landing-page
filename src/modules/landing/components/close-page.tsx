@@ -7,8 +7,8 @@ import { play } from '@/common/helpers/sound';
 import { useAfter } from '@/common/hooks/use-after';
 import { useEvery } from '@/common/hooks/use-every';
 import { Person } from '@/modules/landing/components/person';
-import { useYou } from '@/modules/landing/components/you';
-import { movesLess } from '@/modules/landing/hooks/use-scene';
+import { useQueue, useYou } from '@/modules/landing/components/you';
+import { movesLess } from '@/modules/landing/hooks/use-scroll-scene';
 
 /** What goes in while the page is closed. */
 const MEANWHILE = 82;
@@ -22,7 +22,8 @@ const MOST_HEIGHT = 0.42;
 
 /** Shuts the whole page on the visitor, who is the only one still lit. Then their phone shows that the queue went on without them. */
 export function ClosePage() {
-  const { ahead, hurry } = useYou();
+  const { ahead } = useQueue();
+  const { hurry } = useYou();
   const dialog = useRef<HTMLDialogElement>(null);
   const [stage, setStage] = useState<'open' | 'shut' | 'parting'>('open');
   const [counted, setCounted] = useState(0);

@@ -1,26 +1,36 @@
 'use client';
 
-import { type CSSProperties, useState } from 'react';
+import { gsap } from 'gsap';
+import { useState } from 'react';
 import { Button } from '@/common/components/button';
 import { formatCount } from '@/common/helpers/format';
 import { ClosePage } from '@/modules/landing/components/close-page';
 import { Person } from '@/modules/landing/components/person';
 import { FIRST_DRAWN } from '@/modules/landing/constants';
 import { lookOf } from '@/modules/landing/helpers/crowd';
-import { useScene } from '@/modules/landing/hooks/use-scene';
+import { happenAt, useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
 
 const PLACES = [3_204, 741, 2_960, 1_877, FIRST_DRAWN, 55, 3_411, 1_290, 12];
 const YOU_AT = 4;
 const LAST_AT = PLACES.length - 1;
 const NAMES: Readonly<Record<number, string>> = { 0: 'First here', [YOU_AT]: 'You', [LAST_AT]: 'Last here' };
+/** In no order at all, and the visitor last. */
+const HANDED_OUT = [6, 1, 8, 3, 0, 7, 2, 5, YOU_AT];
 const THIRSTY = 10;
 
 /** Everybody who came before the opening gets a place at random. Pressing Refresh changes nothing about it, and neither does leaving. */
 export function Draw() {
-  const [scene, played] = useScene<HTMLDivElement>();
+  const scene = useScrollScene<HTMLElement>((dusk, { wide }) => {
+    const papers = gsap.utils.toArray<Element>('.draw-paper', dusk);
+    const handed = HANDED_OUT.filter((i) => getComputedStyle(papers[i]!.parentElement!).display !== 'none');
+    happenAt(
+      { trigger: dusk, start: wide ? 'top 50%' : 'top 35%', end: wide ? 'top 5%' : 'top top' },
+      handed.map((i, turn) => [turn / handed.length, gsap.from(papers[i]!, { scaleY: 0, transformOrigin: '50% 0', duration: 0.4, ease: 'power2.out', paused: true })]),
+    );
+  });
   const [refreshed, setRefreshed] = useState(0);
   return (
-    <section aria-labelledby="draw-title" data-stop data-draw className="dusk relative full flex flex-col overflow-clip pt-14 lg:pt-20">
+    <section ref={scene} aria-labelledby="draw-title" data-stop data-draw className="dusk relative full flex flex-col overflow-clip pt-14 lg:pt-20">
       <div className="wide grid gap-x-16 gap-y-6 lg:grid-cols-[1.15fr_1fr] lg:items-start">
         <h2 id="draw-title" className="headline draw-title">
           Refresh all you like.
@@ -45,9 +55,9 @@ export function Draw() {
       <p className="sr-only">
         People hold paper numbers. Whoever came first holds {formatCount(PLACES[0]!)}, whoever came last holds {formatCount(PLACES[LAST_AT]!)}, and you hold {formatCount(FIRST_DRAWN)}.
       </p>
-      <div ref={scene} aria-hidden className="draw" data-scene={played}>
+      <div aria-hidden className="draw">
         {PLACES.map((place, i) => (
-          <div key={place} className="draw-person" data-extra={!(i in NAMES)} data-lit={i === YOU_AT || undefined} style={{ '--i': i } as CSSProperties}>
+          <div key={place} className="draw-person" data-extra={!(i in NAMES)} data-lit={i === YOU_AT || undefined}>
             {NAMES[i] && <b className="tag">{NAMES[i]}</b>}
             <Person look={i === YOU_AT ? undefined : lookOf(i < YOU_AT ? i : i + 1, 'blue')} />
             <span className="draw-paper display figures">{formatCount(place)}</span>

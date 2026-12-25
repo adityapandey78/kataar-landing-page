@@ -1,11 +1,13 @@
 'use client';
 
+import { gsap } from 'gsap';
 import { type CSSProperties, useState } from 'react';
 import { Switch } from '@/common/components/switch';
 import { useAfter } from '@/common/hooks/use-after';
 import { Person } from '@/modules/landing/components/person';
 import { Counter, Street } from '@/modules/landing/components/street';
 import { heap, lanes, lookOf } from '@/modules/landing/helpers/crowd';
+import { useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
 
 const PEOPLE = 54;
 const CHOOSING = 5;
@@ -18,8 +20,12 @@ const placeOf = (person: number) => (person * 23 + 11) % PEOPLE;
 export function WaitingRoom() {
   const [on, setOn] = useState(false);
   const settled = useAfter(DRAW_MS, on);
+  // They all come at once. Only the switch makes a queue of them
+  const room = useScrollScene<HTMLElement>((street, { scrub }) => {
+    gsap.from('.room-crowd', { x: '60vw', scrollTrigger: { trigger: street, start: 'top 85%', end: 'top 5%', scrub, invalidateOnRefresh: true } });
+  });
   return (
-    <section aria-labelledby="room-title" data-stop data-people={PEOPLE} className="noon full flex flex-col overflow-clip pt-8 lg:pt-20">
+    <section ref={room} aria-labelledby="room-title" data-stop data-people={PEOPLE} className="noon full flex flex-col overflow-clip pt-8 lg:pt-20">
       <div className="wide relative z-10 grid gap-x-16 gap-y-4 pb-4 lg:pb-8 lg:grid-cols-[1.15fr_1fr] lg:items-start">
         <h2 id="room-title" className="headline">
           Everyone at once? One switch.

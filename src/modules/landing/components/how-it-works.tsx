@@ -17,8 +17,8 @@ const FREE = [1, 5, 11, 13];
 
 const WALL = (
   <>
-    {ON_THE_WALL.map(({ id, name, at }, i) => (
-      <div key={id} className="frame-poster" style={{ ...at, '--at': i } as CSSProperties}>
+    {ON_THE_WALL.map(({ id, name, at }) => (
+      <div key={id} className="frame-poster" style={at}>
         <Poster seed={id} name={name} className="size-full" />
       </div>
     ))}

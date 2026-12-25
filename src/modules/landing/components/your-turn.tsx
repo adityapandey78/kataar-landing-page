@@ -1,5 +1,6 @@
 'use client';
 
+import { gsap } from 'gsap';
 import { type KeyboardEvent, useReducer, useState } from 'react';
 import { Button } from '@/common/components/button';
 import { Queue } from '@/common/components/queue';
@@ -10,7 +11,7 @@ import { Awning } from '@/modules/landing/components/street';
 import { useYou } from '@/modules/landing/components/you';
 import { FIRST_SEAT, HOLD_SECONDS, SEAT_COUNT, SEATS_IN_ROW } from '@/modules/landing/constants';
 import { openSale, rowAndNumber, type Sale, type SaleAction, seatWords, sell } from '@/modules/landing/helpers/sale';
-import { useScene } from '@/modules/landing/hooks/use-scene';
+import { useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
 import { useVisible } from '@/modules/landing/hooks/use-visible';
 
 const RIVAL_MS = 850;
@@ -33,7 +34,9 @@ export function YourTurn() {
   const [rivals, setRivals] = useState(0);
   const [quicker, setQuicker] = useState(false);
   const [counter, visible] = useVisible<HTMLDivElement>();
-  const [slip, printed] = useScene<HTMLDivElement>();
+  const slip = useScrollScene<HTMLDivElement>((feeds, { scrub }) => {
+    gsap.from(feeds.firstElementChild, { yPercent: -104, scrollTrigger: { trigger: feeds, start: 'top 95%', end: 'top 55%', scrub } });
+  });
 
   useEvery(RIVAL_MS, visible && rivals < RIVALS, () => {
     setRivals((count) => count + 1);
@@ -113,7 +116,7 @@ export function YourTurn() {
         </h2>
       </div>
       <div className="turn-slip">
-        <div ref={slip} data-scene={printed} className="feeds">
+        <div ref={slip} className="feeds">
           <div className="receipt">
             <div className="receipt-paper px-6 pt-7 pb-9">
               <p className="display text-2xl">{sale.mine === null ? 'No seat yet' : seatWords(sale.mine)}</p>

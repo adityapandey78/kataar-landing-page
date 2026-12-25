@@ -1,8 +1,11 @@
 'use client';
 
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useEffect, useState } from 'react';
 import { Person } from '@/modules/landing/components/person';
 import { hop, QueueLine } from '@/modules/landing/components/queue-line';
+import { useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
 
 const PLACES = 40;
 
@@ -20,6 +23,18 @@ interface Props {
 /** The queue that goes along at the lower edge. It is gone on the first and the last screen, which have a large one of their own, and where it has nothing to say (`data-rest`). Only a picture: the sections say the same in words. */
 export function Strip({ says, ahead, behind, moved, crowded = false }: Props) {
   const [shown, setShown] = useState(false);
+  // Whoever is ahead goes in while the counter comes up, and stays in
+  const queue = useScrollScene<HTMLDivElement>(() => {
+    const counter = document.querySelector('[data-turn]');
+    if (!counter) return;
+    const goIn = gsap.to('.strip-ahead', { x: '100vw', duration: 1, paused: true });
+    ScrollTrigger.create({
+      trigger: counter,
+      start: 'top bottom',
+      end: 'top 50%',
+      onUpdate: ({ progress }) => progress > goIn.progress() && gsap.to(goIn, { progress, duration: 0.3, overwrite: true }),
+    });
+  });
   useEffect(() => {
     const inView = new Set<Element>();
     const observer = new IntersectionObserver(
@@ -36,7 +51,7 @@ export function Strip({ says, ahead, behind, moved, crowded = false }: Props) {
     return () => observer.disconnect();
   }, []);
   return (
-    <div aria-hidden className="strip" data-shown={shown} data-crowded={crowded}>
+    <div ref={queue} aria-hidden className="strip" data-shown={shown} data-crowded={crowded}>
       <div className="strip-side strip-behind">
         <QueueLine still people={Math.min(PLACES, behind)} moved={moved} from={7} />
       </div>

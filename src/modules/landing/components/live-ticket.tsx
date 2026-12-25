@@ -1,5 +1,6 @@
 'use client';
 
+import { gsap } from 'gsap';
 import { useMemo, useState } from 'react';
 import { Button } from '@/common/components/button';
 import { Queue } from '@/common/components/queue';
@@ -10,7 +11,7 @@ import { useEvery } from '@/common/hooks/use-every';
 import { useYou } from '@/modules/landing/components/you';
 import { FIRST_SEAT, SHOW, TICKET_CODE_SECONDS } from '@/modules/landing/constants';
 import { rowAndNumber } from '@/modules/landing/helpers/sale';
-import { useScene } from '@/modules/landing/hooks/use-scene';
+import { useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
 import { useVisible } from '@/modules/landing/hooks/use-visible';
 
 /** The first code has nearly run out, so that nobody has to wait to see one change. */
@@ -21,7 +22,9 @@ export function LiveTicket() {
   const [seconds, setSeconds] = useState(TICKET_CODE_SECONDS - FIRST_LEFT);
   const [shotOf, setShotOf] = useState<number | null>(null);
   const [area, visible] = useVisible<HTMLDivElement>();
-  const [slot, played] = useScene<HTMLDivElement>();
+  const slot = useScrollScene<HTMLDivElement>((counter, { wide, scrub }) => {
+    gsap.from('.slot-ticket', { yPercent: -101, scrollTrigger: { trigger: counter, start: wide ? 'top 65%' : 'top 85%', end: wide ? 'top 8%' : 'top 30%', scrub } });
+  });
   useEvery(1_000, visible, () => setSeconds((value) => value + 1));
 
   const code = Math.floor(seconds / TICKET_CODE_SECONDS);
@@ -42,7 +45,7 @@ export function LiveTicket() {
           <output className="figures mt-4 block min-h-[1.5em] text-lg font-bold">{shotOf !== null && (stale ? 'Old code. Nice picture, though.' : 'Your screenshot. Fresh until the code changes.')}</output>
           <p className="sr-only">A sample ticket feeds out of the counter, its code counting down.</p>
         </div>
-        <div ref={slot} data-scene={played} className="slot">
+        <div ref={slot} className="slot">
           <div className="slot-ticket">
             <Pass code={code} left={left} />
           </div>
