@@ -25,7 +25,7 @@ export function WaitingRoom() {
     gsap.from('.room-crowd', { x: '60vw', scrollTrigger: { trigger: street, start: 'top 85%', end: 'top 5%', scrub, invalidateOnRefresh: true } });
   });
   return (
-    <section ref={room} aria-labelledby="room-title" data-stop data-people={PEOPLE} className="noon full flex flex-col overflow-clip pt-8 lg:pt-20">
+    <section ref={room} aria-labelledby="room-title" className="noon full flex flex-col overflow-clip pt-8 lg:pt-20">
       <div className="wide relative z-10 grid gap-x-16 gap-y-4 pb-4 lg:pb-8 lg:grid-cols-[1.15fr_1fr] lg:items-start">
         <h2 id="room-title" className="headline">
           Everyone at once? One switch.

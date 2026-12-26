@@ -1,7 +1,6 @@
-/* What both landing pages share: grounds, people, the queue at the lower edge, and how things move. */
+/* What the pages share: grounds, people, the header, the footer, and how things move. */
 
-.landing,
-.strip {
+.landing {
   /* Falls and slams, and stops dead */
   --drop: cubic-bezier(0.55, 0, 0.9, 0.45);
 }
@@ -11,12 +10,7 @@
     /* The header, and how much of it is there all the time: on a phone it comes and goes */
     --top: 3.5rem;
     --stays: 0rem;
-    --strip: 0rem;
     scroll-padding-top: var(--top);
-  }
-  /* The queue at the lower edge covers nothing that is pressed */
-  :root:has(.strip) {
-    --strip: 3.5rem;
   }
   @media (width >= 64rem) {
     :root {
@@ -28,13 +22,13 @@
   }
   .wide {
     width: 100%;
-    max-width: 96rem;
+    max-width: 108rem;
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
-  /* As high as the screen, without the header and the queue at its lower edge */
+  /* As high as the screen, without the header */
   .full {
-    min-height: calc(100svh - var(--stays) - var(--strip));
+    min-height: calc(100svh - var(--stays));
   }
   /* A scene that stays on the screen while the scroll plays it: `--hold` screens long. Only where a script plays it */
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -239,7 +233,7 @@
     }
   }
 
-  /* The last thing on every page. It comes over the queue at the edge */
+  /* The last thing on every page */
   .foot {
     position: relative;
     z-index: 26;
@@ -303,20 +297,22 @@
       }
     }
   }
-  .foot-says {
-    grid-column: 1 / -1;
-    font-size: 3.25rem;
-  }
   .foot-low {
     display: flex;
     flex-wrap: wrap;
-    align-items: end;
+    align-items: center;
     justify-content: space-between;
-    gap: 1.5rem 3rem;
+    gap: 0.5rem 2rem;
     margin-top: 2rem;
-    line-height: 1.5;
-    p + p {
-      color: #cfc9cb;
+    color: var(--color-mute);
+    font-weight: 600;
+    .switch-name {
+      gap: 0.75rem;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .switch {
+      order: 1;
     }
   }
   @media (width >= 64rem) {
@@ -328,10 +324,10 @@
     }
     .spelled {
       --u: min(1.111vw, 1.2rem);
-      --side: max(0rem, 50% - 45 * var(--u));
+      --rim: max(0rem, 50% - 45 * var(--u));
       flex: 1 0 calc(31.5 * var(--u));
       height: auto;
-      padding: calc(2.5 * var(--u) + var(--top)) calc(var(--side) + 3 * var(--u)) 0 calc(var(--side) + 2 * var(--u));
+      padding: calc(2.5 * var(--u) + var(--top)) calc(var(--rim) + 3 * var(--u)) 0 calc(var(--rim) + 2 * var(--u));
       svg {
         top: calc(19.2 * var(--u));
         height: calc(26 * var(--u));
@@ -340,17 +336,22 @@
     .letter {
       font-size: calc(26 * var(--u));
     }
+    /* Under the K, the T, and the third A */
+    .foot-in {
+      --u: min(1.111vw, 1.2rem);
+      padding: calc(3 * var(--u)) max(3 * var(--u), 50% - 42 * var(--u)) 1.5rem;
+      > .wide {
+        max-width: none;
+        padding-inline: 0;
+      }
+    }
     .foot-ways {
-      grid-template-columns: 1.5fr repeat(3, 1fr);
-      gap: 3rem;
+      grid-template-columns: repeat(2, calc(28.3 * var(--u))) 1fr;
+      gap: 0;
       a {
         min-height: 2.5rem;
         font-size: 1.1875rem;
       }
-    }
-    .foot-says {
-      grid-column: auto;
-      font-size: 4rem;
     }
   }
 
@@ -726,21 +727,6 @@
     }
   }
 
-  .queue-line {
-    position: absolute;
-    > span {
-      position: absolute;
-      bottom: 0;
-      height: 100%;
-      transition: transform 260ms var(--ease-in-out);
-      transition-delay: calc(var(--at) * 1.8ms);
-    }
-    svg {
-      height: 100%;
-      width: auto;
-    }
-  }
-
   .street {
     position: relative;
     container-type: size;
@@ -755,130 +741,6 @@
     position: absolute;
     inset: 56cqh 0 0;
     background: #d9920a;
-  }
-
-  /* The queue that goes along */
-  .strip {
-    position: fixed;
-    z-index: 25;
-    inset: auto 0 0;
-    display: grid;
-    grid-template-columns: minmax(0, 0.62fr) auto auto minmax(0, 1.38fr);
-    align-items: end;
-    height: var(--strip);
-    background: #0a090b;
-    color: #f8f3ea;
-    overflow: clip;
-    pointer-events: none;
-    transform: translateY(102%);
-    transition: transform 420ms var(--ease-out);
-    &[data-shown="true"] {
-      transform: none;
-    }
-    .queue-line {
-      inset: 0;
-      > span {
-        height: 2.75rem;
-        bottom: 0.3rem;
-      }
-    }
-    b {
-      padding: 0 1rem 0.95rem 0.6rem;
-      font-size: 1.0625rem;
-      line-height: 1;
-      white-space: nowrap;
-    }
-  }
-  .strip-side {
-    position: relative;
-    height: 100%;
-    --pitch: 1.55rem;
-  }
-  .strip[data-crowded="true"] .strip-side {
-    --pitch: 0.8rem;
-  }
-  .strip-behind .queue-line > span {
-    right: 0;
-    transform: translateX(calc((var(--at) * -1 - 0.4) * var(--pitch)));
-  }
-  .strip-ahead .queue-line > span {
-    left: 0;
-    transform: translateX(calc(var(--at) * var(--pitch)));
-  }
-  .strip-ahead[data-gone="true"] {
-    visibility: hidden;
-  }
-  .strip-you {
-    position: relative;
-    z-index: 1;
-    height: 100%;
-    > svg {
-      position: relative;
-      height: 3rem;
-      width: auto;
-      margin-top: 0.2rem;
-    }
-  }
-  .strip-slabs {
-    position: absolute;
-    inset: auto -3rem 0 0;
-    height: 0.3rem;
-    background: repeating-linear-gradient(90deg, #d9920a 0 2.85rem, #0a090b 2.85rem 3rem);
-  }
-  /* On a phone the keyboard needs the room */
-  @media (width < 64rem) {
-    body:has(.landing input:not([type="checkbox"], [type="range"]):focus) .strip {
-      display: none;
-    }
-  }
-
-  /* The screenshot slides out from behind the ticket it was taken of */
-  .land-shot {
-    position: absolute;
-    z-index: 11;
-    right: 0;
-    bottom: 1rem;
-    width: 46%;
-    padding: 0.5rem;
-    border-radius: 1.1rem;
-    background: #0a090b;
-    box-shadow: 0 30px 50px rgb(0 0 0 / 0.45);
-    rotate: 6deg;
-    transition:
-      transform 480ms var(--ease-out),
-      opacity 200ms ease;
-    @starting-style {
-      transform: translate(-30%, -12%) scale(1.25);
-      opacity: 0;
-    }
-  }
-  .land-shot > [aria-hidden] {
-    zoom: 0.52;
-    transition: filter 400ms ease;
-  }
-  .land-shot[data-stale="true"] > [aria-hidden] {
-    filter: grayscale(1) brightness(0.62);
-  }
-  .land-shot .sheen::after {
-    display: none;
-  }
-  .land-stamp {
-    position: absolute;
-    inset: 38% auto auto 50%;
-    translate: -50%;
-    padding: 0.4rem 0.8rem 0.55rem;
-    border-color: #1a0009;
-    outline-color: var(--color-rani);
-    background: var(--color-rani);
-    color: #1a0009;
-    font-size: 1.75rem;
-    transition:
-      transform 220ms var(--ease-out),
-      opacity 120ms ease;
-    @starting-style {
-      transform: rotate(-9deg) scale(1.5);
-      opacity: 0;
-    }
   }
 
   .land-range {
@@ -920,67 +782,8 @@
     box-shadow: 0 0 0 4px var(--color-ink);
   }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .new-code {
-    animation: wipe 360ms var(--ease-out);
-  }
-  svg.hop-even,
-  .hop-even svg {
-    animation: hop-even 260ms var(--ease-in-out);
-    animation-delay: calc(var(--at, 0) * 1.8ms);
-  }
-  svg.hop-odd,
-  .hop-odd svg {
-    animation: hop-odd 260ms var(--ease-in-out);
-    animation-delay: calc(var(--at, 0) * 1.8ms);
-  }
-  .strip-slabs {
-    animation: slabs 260ms var(--ease-in-out) backwards;
-  }
-}
-/* Three steps in a second at most, and everybody is through with one before the next.
-   The same step under two names, so that the next one starts it again */
-@keyframes hop-even {
-  50% {
-    transform: translateY(-9%);
-  }
-}
-@keyframes hop-odd {
-  50% {
-    transform: translateY(-9%);
-  }
-}
-@keyframes slap {
-  from {
-    transform: translate(14%, -16%) rotate(13deg) scale(1.1);
-    opacity: 0;
-  }
-}
-@keyframes appear {
+@keyframes fade {
   from {
     opacity: 0;
-  }
-}
-@keyframes slabs {
-  from {
-    transform: translateX(3rem);
-  }
-}
-@keyframes wipe {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .strip,
-  .queue-line > span {
-    transition: none !important;
-  }
-  .land-shot,
-  .land-stamp {
-    @starting-style {
-      transform: none;
-    }
   }
 }

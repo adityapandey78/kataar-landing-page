@@ -56,12 +56,12 @@ export function useScrollScene<T extends HTMLElement>(play: (scene: T, screen: S
   return target;
 }
 
-/** A held scene that is higher than the room between the header and the queue at the edge shows its lower end before it stops. */
+/** A held scene that is higher than the room under the header shows its lower end before it stops. */
 function holdWhole(hold: HTMLElement): () => void {
   if (!hold.matches('.hold')) return () => {};
   const measure = () => {
     hold.style.setProperty('--over', '0px');
-    const room = document.documentElement.clientHeight - (document.querySelector<HTMLElement>('.strip')?.offsetHeight ?? 0) - Number.parseFloat(stopOf(hold));
+    const room = document.documentElement.clientHeight - Number.parseFloat(stopOf(hold));
     hold.style.setProperty('--over', `${Math.max(0, hold.firstElementChild!.clientHeight - room)}px`);
   };
   measure();
@@ -87,6 +87,7 @@ export function happenAt(stretch: Stretch, moments: [part: number, happens: gsap
 
 /** Somebody comes along from `from`, in a timeline that the scroll plays. A little up and down makes a walk of it. */
 export function walkIn(timeline: gsap.core.Timeline, who: Element, from: string | number, { steps, at = 0, duration = 1 }: { steps: number; at?: number; duration?: number }): void {
-  timeline.from(who, { x: from, duration }, at);
+  // Both ends are said: a `from` that is measured again takes the place it stands at for its end
+  timeline.fromTo(who, { x: from }, { x: 0, duration }, at);
   timeline.fromTo(who, { yPercent: 0 }, { yPercent: -4, duration: duration / steps / 2, repeat: steps * 2 - 1, yoyo: true, ease: 'sine.inOut' }, at);
 }

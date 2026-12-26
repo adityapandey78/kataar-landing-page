@@ -4,7 +4,7 @@ import { Person } from '@/modules/landing/components/person';
 
 export const metadata: Metadata = { title: 'Not open yet', robots: { index: false } };
 
-/** Where every button leads while the app runs nowhere (`appLink`). */
+/** Where every button leads while there is no demo (`demoLink`). */
 export default function Page() {
   return (
     <main className="dusk first-of-all">
@@ -15,8 +15,8 @@ export default function Page() {
           <ButtonLink href="/everything" tone="rani">
             See what you get
           </ButtonLink>
-          <ButtonLink href="https://github.com/adityapandey78/kataar" className="land-paper">
-            See the code
+          <ButtonLink href="/help" className="land-paper">
+            Read the answers
           </ButtonLink>
         </div>
       </div>

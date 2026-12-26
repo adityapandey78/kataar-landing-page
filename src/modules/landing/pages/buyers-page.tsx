@@ -1,55 +1,33 @@
 'use client';
 
-import { formatCount } from '@/common/helpers/format';
 import { CalledOff } from '@/modules/landing/components/called-off';
-import { Draw } from '@/modules/landing/components/draw';
+import { FirstScreen } from '@/modules/landing/components/first-screen';
 import { HowItWorks } from '@/modules/landing/components/how-it-works';
-import { LiveTicket } from '@/modules/landing/components/live-ticket';
-import { NextNoon } from '@/modules/landing/components/next-noon';
-import { Noon } from '@/modules/landing/components/noon';
+import { LastScene } from '@/modules/landing/components/last-scene';
 import { OtherEnd } from '@/modules/landing/components/other-end';
-import { Strip } from '@/modules/landing/components/strip';
+import { PayFirst } from '@/modules/landing/components/pay-first';
 import { WhatsOn } from '@/modules/landing/components/whats-on';
-import { useQueue, useYou, YouProvider } from '@/modules/landing/components/you';
 import { YourTurn } from '@/modules/landing/components/your-turn';
-import { FIRST_DRAWN } from '@/modules/landing/constants';
-import { seatWords } from '@/modules/landing/helpers/sale';
+import { SHOWS } from '@/modules/landing/constants';
 import { useGlide } from '@/modules/landing/hooks/use-glide';
-import { useStops } from '@/modules/landing/hooks/use-stops';
-import { useWalk } from '@/modules/landing/hooks/use-walk';
 import '@/modules/landing/buyers.css';
 
-/** For somebody who wants to see a show. The page is a queue, and they stand in it: from noon to the next noon, until nobody is ahead. */
-export const BuyersPage = () => (
-  <YouProvider>
+/** The last four before the big one. */
+const OTHERS = SHOWS.slice(-5, -1);
+
+/** For somebody who wants to go out. The shows queue up, and they find one, pay for it, and go. */
+export function BuyersPage() {
+  useGlide();
+  return (
     <main className="landing">
-      <Noon />
-      <HowItWorks />
+      <FirstScreen />
       <WhatsOn />
-      <Draw />
+      <PayFirst title="Money can't jump this queue." says="The soonest show stands in front. A big show with a later date waits behind a small one. Go on, offer us money." others={OTHERS} />
+      <HowItWorks />
       <YourTurn />
-      <LiveTicket />
       <CalledOff />
       <OtherEnd />
-      <NextNoon />
+      <LastScene />
     </main>
-    <YourStrip />
-  </YouProvider>
-);
-
-function YourStrip() {
-  const { ahead, moved } = useQueue();
-  const { turn, seat, hurry, takeTurn, arrive } = useYou();
-  useGlide();
-  useWalk(() => hurry(1));
-  useStops(({ dataset }) => {
-    if (dataset.turn !== undefined) takeTurn();
-    if (dataset.draw !== undefined) arrive(FIRST_DRAWN);
-  });
-  return <Strip says={saysOf(ahead, turn, seat)} ahead={!turn} behind={30} moved={moved} />;
-}
-
-function saysOf(ahead: number, turn: boolean, seat: number | null): string {
-  if (seat !== null) return seatWords(seat);
-  return turn ? 'Your turn' : `${formatCount(ahead)} ahead of you`;
+  );
 }

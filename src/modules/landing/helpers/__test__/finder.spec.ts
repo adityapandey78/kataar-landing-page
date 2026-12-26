@@ -15,9 +15,10 @@ it('knows a city by the name people say', () => {
 });
 
 const APP = 'https://app.example.com';
+const asked = (kind: string, city: string) => new URL(exploreLink(kind, city, APP)).searchParams.get('next');
 
 it('asks Explore only for what was chosen', () => {
-  expect(exploreLink(ANY, ANY, APP)).toBe(`${APP}/explore`);
-  expect(exploreLink('comedy', ANY, APP)).toBe(`${APP}/explore?category=comedy`);
-  expect(exploreLink('comedy', 'Delhi NCR', APP)).toBe(`${APP}/explore?category=comedy&city=Delhi+NCR`);
+  expect(asked(ANY, ANY)).toBe('/explore');
+  expect(asked('comedy', ANY)).toBe('/explore?category=comedy');
+  expect(asked('comedy', 'Delhi NCR')).toBe('/explore?category=comedy&city=Delhi+NCR');
 });

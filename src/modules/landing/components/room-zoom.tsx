@@ -69,7 +69,7 @@ export function RoomZoom() {
 
   return (
     <div ref={scene} className="dusk hold" style={{ '--hold': 0.75 } as CSSProperties}>
-      <section aria-labelledby="ground-title" data-stop className="full ground">
+      <section aria-labelledby="ground-title" className="full ground">
         <canvas ref={canvas}>A few chairs, then the whole ground around them: {formatCount(seatCount)} seats, each one drawn.</canvas>
         <div className="ground-words">
           <p aria-hidden className="display figures ground-count">

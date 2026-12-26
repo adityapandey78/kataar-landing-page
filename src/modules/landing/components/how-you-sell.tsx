@@ -67,5 +67,5 @@ export function HowYouSell() {
     },
     { title: 'Watch it sell', text: 'See how many seats are gone and who bought them.', picture: HOUSE },
   ];
-  return <Steps title="From first poster to last seat." steps={steps} className="on-rani" people={8} />;
+  return <Steps title="From first poster to last seat." steps={steps} className="on-rani" />;
 }

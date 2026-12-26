@@ -15,8 +15,6 @@ interface Props {
   title: string;
   steps: readonly Step[];
   className: string;
-  /** How many stand in the queue by now, on the organizers' page. */
-  people?: number;
 }
 
 /** How a stamp comes down: at once, and as a whole. */
@@ -59,7 +57,7 @@ function playPicture(frame: Element, stretch: Stretch, scrub: number | true, fro
 }
 
 /** All of Kataar in four pictures, as a comic strip: each one does its thing after the one before it. */
-export function Steps({ title, steps, className, people }: Props) {
+export function Steps({ title, steps, className }: Props) {
   const strip = useScrollScene<HTMLDivElement>((hold, { wide, scrub }) => {
     const frames = [...hold.querySelectorAll('.frames > li')];
     for (const [i, frame] of frames.entries()) {
@@ -71,7 +69,7 @@ export function Steps({ title, steps, className, people }: Props) {
   });
   return (
     <div ref={strip} className={`${className} hold hold-wide`} style={{ '--hold': 0.35 } as CSSProperties}>
-      <section aria-labelledby="steps-title" data-stop data-people={people} className="full steps">
+      <section aria-labelledby="steps-title" className="full steps">
         <h2 id="steps-title" className="wide headline">
           {title}
         </h2>

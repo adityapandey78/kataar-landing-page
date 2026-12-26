@@ -1,22 +1,15 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
 
-const WELCOME_BACK = /^Welcome back\. \d+ ahead\. Place kept\.$/;
 const numberIn = (text: string) => Number(/\d[\d,]*/.exec(text)![0].replaceAll(',', ''));
-const draw = (page: Page) => page.getByRole('region', { name: 'Refresh all you like.' });
-const closed = (page: Page) => page.getByRole('dialog', { name: 'Page closed' });
 /** The first press may come before the page listens. Never again once it worked: what it opens may cover the button. */
 const pressUntil = (button: Locator, seen: Locator) =>
   expect(async () => {
     if (!(await seen.isVisible())) await button.click({ timeout: 1_000 });
     await expect(seen).toBeVisible({ timeout: 1_000 });
   }).toPass();
-const closeThePage = (page: Page) => pressUntil(draw(page).getByRole('button', { name: 'Close the page' }), closed(page));
-const lookAway = (page: Page, away: boolean) =>
-  page.evaluate((state) => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
-    document.dispatchEvent(new Event('visibilitychange'));
-  }, away ? 'hidden' : 'visible');
-const counter = (page: Page) => page.getByRole('region', { name: 'Your turn. Pick a seat.' });
+const counter = (page: Page) => page.getByRole('region', { name: 'Where would you sit?' });
+
+const PAGES = ['/', '/organizers', '/everything', '/help', '/soon', '/no-such-page'];
 
 test('a visitor says what and where, and is told while there is no app that would know it', async ({ page }) => {
   await page.goto('/');
@@ -29,19 +22,138 @@ test('a visitor says what and where, and is told while there is no app that woul
   await page.waitForURL('**/soon');
   await expect(page.getByRole('heading', { level: 1, name: "You're early." })).toBeVisible();
   await page.getByRole('link', { name: 'See what you get' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'We do more than queue.' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'What you get, in one queue.' })).toBeVisible();
 });
 
 test('every link leads somewhere', async ({ page, request }) => {
-  for (const path of ['/', '/organizers', '/everything', '/soon', '/no-such-page']) {
+  for (const path of PAGES) {
     await page.goto(path);
     const links = await page.locator('a[href^="/"]').evaluateAll((found) => [...new Set(found.map((link) => link.getAttribute('href')!))]);
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) expect((await request.get(link)).status(), link).toBe(200);
   }
-  // Both halves of the page that shows everything are there to be linked to
-  await page.goto('/everything');
-  for (const half of ['#going', '#selling']) await expect(page.locator(half)).toHaveCount(1);
+});
+
+test('every link to a part of a page finds that part', async ({ page }) => {
+  const parts = new Set<string>();
+  for (const path of PAGES) {
+    await page.goto(path);
+    for (const link of await page.locator('a[href*="#"]').evaluateAll((found) => found.map((one) => (one as HTMLAnchorElement).pathname + (one as HTMLAnchorElement).hash))) parts.add(link);
+  }
+  expect([...parts]).toEqual(expect.arrayContaining(['/everything#going', '/help#contact', '/help#buying', '/help#changes', '/help#selling']));
+  for (const part of parts) {
+    const [path, id] = part.split('#');
+    await page.goto(path!);
+    await expect(page.locator(`[id="${id}"]`), part).toHaveCount(1);
+  }
+});
+
+const orderOf = (page: Page, back: boolean) =>
+  page.locator(`.first .shows > [data-back="${back}"]`).evaluateAll((shows) => shows.map((show) => ({ at: Number((show as HTMLElement).style.getPropertyValue('--at')), name: show.querySelector('p')!.textContent!.split(',')[0]! })));
+const ask = async (page: Page, what: string) => {
+  const one = page.getByRole('switch', { name: what });
+  await expect(async () => {
+    await one.setChecked(true, { timeout: 1_000 });
+    await expect(page.getByText('9 examples, the soonest in front.')).toBeHidden({ timeout: 500 });
+  }).toPass();
+};
+
+test('a visitor asks for less, and whoever stays closes up without overtaking', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Find the show nobody told you about.' })).toBeVisible();
+  const everybody = (await orderOf(page, false)).map(({ name }) => name);
+  expect(everybody).toHaveLength(9);
+  await ask(page, 'This weekend');
+  await expect(page.getByText('3 of 9 stay, the soonest in front.')).toBeVisible();
+  await expect(page.getByText('Not this weekend')).toBeAttached();
+  const stay = await orderOf(page, false);
+  expect(stay.map(({ name }) => name)).toEqual(everybody.slice(0, 3));
+  expect(stay.map(({ at }) => at)).toEqual([0, 1, 2]);
+  expect(await orderOf(page, true)).toHaveLength(6);
+  await page.getByRole('switch', { name: 'For children' }).check();
+  await expect(page.getByText('One left. That settles it.')).toBeVisible();
+  await page.getByRole('switch', { name: 'For children' }).uncheck();
+  await page.getByRole('switch', { name: 'This weekend' }).uncheck();
+  expect((await orderOf(page, false)).map(({ name }) => name)).toEqual(everybody);
+});
+
+test('on the first screen is a whole show: poster, city, price and date', async ({ page }) => {
+  await page.goto('/');
+  const first = page.locator('.first .shows > :first-child');
+  for (const part of ['.poster', '.snipe', '.day']) await expect(first.locator(part)).toBeInViewport({ ratio: 0.9 });
+  await expect(page.getByText(/^Not open yet\. These shows are examples/)).toBeInViewport({ ratio: 1 });
+});
+
+test('no money moves a show', async ({ page }) => {
+  for (const [path, title, answer] of [
+    ['/', "Money can't jump this queue.", 'No, thank you. Nobody moved.'],
+    ['/organizers', 'The stadium waits its turn.', "No, thank you. Mummy, I'm On Stage stays in front."],
+  ] as const) {
+    await page.goto(path);
+    const queue = page.getByRole('region', { name: title });
+    await queue.locator('.queue').evaluate((element) => element.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    const places = () => queue.locator('.shows > li').evaluateAll((shows) => shows.map((show) => Math.round(show.getBoundingClientRect().left)));
+    const before = await places();
+    const rows = queue.locator('.money > [data-there="true"]');
+    await pressUntil(queue.getByRole('button', { name: 'Pay ₹50,000 to go first' }), queue.getByText(answer));
+    await expect(rows).toHaveCount(1);
+    await queue.getByRole('button', { name: 'Pay ₹5 lakh to go first' }).click();
+    await queue.getByRole('button', { name: 'Pay ₹1 crore to go first' }).click();
+    await expect(rows).toHaveCount(11);
+    expect(await places()).toEqual(before);
+    await queue.getByRole('button', { name: 'Take it back' }).click();
+    await expect(rows).toHaveCount(0);
+  }
+});
+
+test('the curtain hangs over the three words, and the scroll opens it', async ({ page, isMobile }) => {
+  await page.goto('/');
+  /** The part of the letters that somebody could press, and so see. */
+  const inSight = () =>
+    page.locator('.programme-words a').evaluateAll((words) => {
+      const seen = words.flatMap((word) => {
+        const { left, top, width, height } = word.getBoundingClientRect();
+        return [0.1, 0.35, 0.6, 0.85].map((part) => word.contains(document.elementFromPoint(left + width * part, top + height / 2)));
+      });
+      return seen.filter(Boolean).length / seen.length;
+    });
+  const stage = page.locator('.programme');
+  // Its lower edge at the lower edge of the screen: all of it is there, or on a phone as much as fits
+  await stage.evaluate((element, phone) => scrollTo({ top: element.getBoundingClientRect().top + scrollY - (phone ? innerHeight * 0.62 : 200), behavior: 'instant' }), isMobile);
+  await expect.poll(inSight).toBe(0);
+  await stage.evaluate((element) => scrollTo({ top: element.closest('.hold')!.getBoundingClientRect().bottom + scrollY - innerHeight, behavior: 'instant' }));
+  await expect.poll(inSight).toBe(1);
+});
+
+test('somebody with a keyboard is not left behind the curtain', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A phone has no keyboard');
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('switch', { name: 'For children' }).focus();
+  await page.keyboard.press('Tab');
+  const comedy = page.getByRole('link', { name: 'Comedy' });
+  for (let i = 0; i < 3 && !(await comedy.evaluate((link) => link === document.activeElement)); i++) await page.keyboard.press('Tab');
+  await expect(comedy).toBeFocused();
+  await expect
+    .poll(() =>
+      comedy.evaluate((link) => {
+        const { left, top, width, height } = link.getBoundingClientRect();
+        return link.contains(document.elementFromPoint(left + width / 4, top + height / 2));
+      }),
+    )
+    .toBe(true);
+});
+
+test('help answers in the open, and says how to reach somebody', async ({ page }) => {
+  await page.goto('/help');
+  const contact = page.getByRole('region', { name: 'Write to a person' });
+  await expect(contact).toBeInViewport();
+  await expect(contact.getByText(/^Our email address will stand here before the first ticket is sold\./)).toBeVisible();
+  await expect(contact.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/adityapandey78/kataar/issues');
+  await page.getByRole('navigation', { name: 'Questions' }).getByRole('link', { name: 'When plans change' }).click();
+  await expect(page).toHaveURL(/#changes$/);
+  await expect(page.getByRole('heading', { name: 'When plans change' })).toBeInViewport();
+  await expect(page.getByText(/^Everything you paid online, booking fee included\./)).toBeInViewport();
 });
 
 const headerOf = (page: Page) => page.getByRole('banner');
@@ -90,20 +202,15 @@ test('the header says where somebody is, and what this side of the counter can d
   }
 });
 
-test('every page ends in the same footer, and the queue at the edge does not cover it', async ({ page }) => {
-  for (const path of ['/', '/organizers', '/everything', '/soon', '/no-such-page']) {
+test('every page ends in the same footer, without small print', async ({ page }) => {
+  for (const path of PAGES) {
     await page.goto(path);
     const footer = page.getByRole('contentinfo');
     await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
-    const last = footer.getByText(/is Hindi for queue\. You've reached the end of this one\.$/);
-    await expect(last).toBeInViewport();
-    await expect(footer.getByText(/^Buyers pay a 3% booking fee, organizers 2% of each ticket, plus GST on both\./)).toBeVisible();
+    await expect(footer.getByText('Kataar 2026. Not open yet.')).toBeInViewport();
     for (const group of ['Going out', 'Putting on a show', 'Kataar']) await expect(footer.getByRole('navigation', { name: group, exact: true })).toBeVisible();
-    const onTop = await last.evaluate((element) => {
-      const { left, top, width, height } = element.getBoundingClientRect();
-      return element.contains(document.elementFromPoint(left + width / 2, top + height / 2));
-    });
-    expect(onTop, path).toBe(true);
+    await expect(footer.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/help#contact');
+    await expect(footer).not.toContainText('GST');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
   }
 });
@@ -157,66 +264,6 @@ async function chooseInFinder(page: Page, field: string, option: string | RegExp
   await list.getByRole('option', { name: option }).click();
 }
 
-test('a visitor closes the page, and the queue has gone on with their place in it', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: 'Hours in the queue. Place gone.' })).toBeVisible();
-  await closeThePage(page);
-  await page.keyboard.press('Escape');
-  await expect(closed(page)).toBeHidden();
-  const said = page.getByText(WELCOME_BACK);
-  await expect(said).toBeVisible();
-  const ahead = numberIn(await said.innerText());
-  expect(ahead).toBeLessThan(400);
-
-  // The tab says how far it is, and that it is no real queue
-  await lookAway(page, true);
-  await expect(page).toHaveTitle(/^Example queue: \d+ ahead$/);
-  await lookAway(page, false);
-  await expect(page).toHaveTitle(/^Kataar/);
-
-  // The same place, and never one further back, after really closing it
-  await page.reload();
-  await expect.poll(async () => numberIn(await page.locator('[data-you]').innerText())).toBeLessThanOrEqual(ahead);
-});
-
-test('a closed page opens again by itself', async ({ page }) => {
-  await page.goto('/');
-  await closeThePage(page);
-  await expect(closed(page)).toBeHidden();
-  await expect(page.getByText(WELCOME_BACK)).toBeVisible();
-});
-
-test('for somebody who wants no movement, a closed page waits until they open it', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.clock.install();
-  await page.goto('/');
-  await closeThePage(page);
-  await page.clock.runFor(10_000);
-  await expect(closed(page)).toBeVisible();
-  await closed(page).getByRole('button', { name: 'Open it again' }).click();
-  await expect(closed(page)).toBeHidden();
-});
-
-test('refreshing keeps the place, and so does scrolling on and back', async ({ page }) => {
-  await page.goto('/');
-  await draw(page).scrollIntoViewIfNeeded();
-  await expect(async () => {
-    await draw(page).getByRole('button', { name: 'Refresh' }).click({ timeout: 1_000 });
-    await expect(draw(page).getByText(/^Refreshed (once|\d times)\. Still 118\.$/)).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-  const ahead = async () => numberIn(await page.locator('[data-you]').innerText());
-  await expect.poll(ahead).toBeLessThanOrEqual(117);
-  const before = await ahead();
-  const turn = counter(page);
-  await turn.evaluate((element) => element.scrollIntoView());
-  await expect(turn).toBeInViewport({ ratio: 0.5 });
-  await draw(page).evaluate((element) => element.scrollIntoView());
-  await expect(draw(page)).toBeInViewport({ ratio: 0.5 });
-  // It goes on while this test looks, and never back
-  expect(await ahead()).toBeLessThanOrEqual(before);
-  expect(await ahead()).toBeGreaterThanOrEqual(before - 15);
-});
-
 test('the arrow keys reach every pretend seat', async ({ page }) => {
   await page.goto('/');
   const seat = counter(page).getByRole('button', { name: /^Row C, seat 5/ });
@@ -226,13 +273,14 @@ test('the arrow keys reach every pretend seat', async ({ page }) => {
   }).toPass();
 });
 
-test('a visitor picks a pretend seat, pays for it and holds a ticket no screenshot can copy', async ({ page }) => {
+test('a visitor holds a pretend seat and pays for it', async ({ page }) => {
   await page.goto('/');
   const hold = counter(page).getByRole('button', { name: 'Hold this seat' });
   const pay = counter(page).getByRole('button', { name: 'Pay with pretend money' });
   await counter(page).scrollIntoViewIfNeeded();
   // The made-up buyers may take a seat first, as real ones would
   await expect(async () => {
+    if (await pay.isVisible()) return;
     if (!(await hold.isVisible())) await counter(page).locator('[data-state="free"]').first().click({ timeout: 1_000 });
     await hold.click({ timeout: 500 });
     await expect(pay).toBeVisible({ timeout: 500 });
@@ -240,17 +288,6 @@ test('a visitor picks a pretend seat, pays for it and holds a ticket no screensh
   const [row, number] = /^Row ([A-E]), seat (\d)/.exec((await counter(page).locator('[data-state="mine"]').getAttribute('aria-label'))!)!.slice(1);
   await pay.click();
   await expect(counter(page).getByText(`Row ${row}, seat ${number} is yours.`)).toBeVisible();
-  const ticket = page.getByRole('region', { name: 'This ticket never sits still.' });
-  await expect(ticket.getByText(row!, { exact: true })).toBeVisible();
-  await expect(ticket.getByText(number!, { exact: true })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Take a screenshot' }).click();
-  // The code may change by itself first
-  const skip = page.getByRole('button', { name: 'Skip to the next code' });
-  await expect(async () => {
-    if (await skip.isVisible()) await skip.click({ timeout: 500 });
-    await expect(page.getByText('Old code. Nice picture, though.')).toBeVisible({ timeout: 500 });
-  }).toPass();
 });
 
 test('the name typed on the organizers’ page is on stage at its end', async ({ page }) => {
@@ -260,9 +297,11 @@ test('the name typed on the organizers’ page is on stage at its end', async ({
   await expect(async () => {
     await name.fill('');
     await name.fill('Ghazal Under Stars');
-    await expect(page.getByText('16 letters, 16 people waiting.')).toBeVisible({ timeout: 1_000 });
+    await expect(page.getByText("Your poster. Same size as the stadium's.")).toBeVisible({ timeout: 1_000 });
   }).toPass();
-  await expect(page.locator('[data-last]').getByText('Ghazal Under Stars')).toBeAttached();
+  await expect(page.locator('.opening .show-mine')).toContainText('Ghazal Under Stars');
+  await expect(page.locator('.pay .show-mine')).toContainText('Ghazal Under Stars');
+  await expect(page.getByRole('region', { name: 'Be our opening act.' }).getByText('Ghazal Under Stars')).toBeAttached();
 });
 
 test('the switch of the waiting room makes a queue of the crowd', async ({ page }) => {
@@ -276,7 +315,7 @@ test('the switch of the waiting room makes a queue of the crowd', async ({ page 
 });
 
 test('no page promises a price without a booking fee', async ({ page }) => {
-  for (const path of ['/', '/organizers', '/everything']) {
+  for (const path of ['/', '/organizers', '/everything', '/help']) {
     await page.goto(path);
     const words = await page.getByRole('main').innerText();
     expect(words).not.toMatch(/never on top|no booking fee|booking fee\s*₹0|the price you see|They pay ₹/i);
@@ -286,16 +325,15 @@ test('no page promises a price without a booking fee', async ({ page }) => {
 /** What moves with the scroll, and what it belongs to. */
 const SCENES = {
   '/': [
-    ['.noon-street', '.clock .hand'],
+    ['.pay .queue', '.pay .stands'],
     ['.frames', '.frame :is(.frame-poster, .frame-phone, .sits, .stamp, .goes-in)'],
-    ['.programme', '.programme-curtain'],
-    ['.draw', '.draw-paper'],
-    ['.slot', '.slot-ticket'],
+    ['.programme', '.curtain-cloth'],
     ['.called-off', ':is(.called-off-mail, .called-off .stamp)'],
     ['.hindi', '.hindi-sign'],
-    ['.next-street', '.next-you'],
+    ['.last-street', '.goer'],
   ],
   '/organizers': [
+    ['.pay .queue', '.pay .stands'],
     ['.frames', '.frame :is(.frame-poster, .tag, .drawn, .frame-shared, .sits)'],
     ['.room-street', '.room-crowd'],
     ['.orders-file', '.orders-file td > svg'],
@@ -323,7 +361,8 @@ async function standing(page: Page, selector: string): Promise<string> {
       all
         .map((element) => {
           const { transform, opacity, display } = getComputedStyle(element);
-          const numbers = (transform.match(/-?[\d.]+(e-?\d+)?/g) ?? []).map((part) => Math.round(Number(part) * 10) / 10 + 0);
+          // The curtain changes its shape
+          const numbers = (`${transform} ${element.getAttribute('d') ?? ''}`.match(/-?[\d.]+(e-?\d+)?/g) ?? []).map((part) => Math.round(Number(part) * 10) / 10 + 0);
           return display === 'none' ? '' : `${numbers.join(' ')} ${Math.round(Number(opacity) * 10)}`;
         })
         .join('|'),
@@ -339,8 +378,7 @@ async function standing(page: Page, selector: string): Promise<string> {
 
 for (const [path, scenes] of Object.entries(SCENES)) {
   for (const [place, selector] of scenes) {
-    test(`${path} moves ${place} with the scroll, and back with it`, async ({ page, isMobile }) => {
-      test.skip(isMobile && selector.startsWith('.clock'), 'a phone has no room for the clock');
+    test(`${path} moves ${place} with the scroll, and back with it`, async ({ page }) => {
       await page.goto(path);
       const [from, to] = await page.locator(place).evaluate((element) => {
         const { top, bottom } = (element.closest('.hold') ?? element).getBoundingClientRect();
@@ -405,7 +443,7 @@ test('the load test sells with the scroll, and runs by itself when asked', async
     }, part);
   await goTo(0);
   await expect.poll(sold).toBe(0);
-  await goTo(0.7);
+  await goTo(0.5);
   await expect.poll(sold).toBeGreaterThan(0);
   await page.waitForTimeout(600);
   // It waits there with the scroll
@@ -418,22 +456,6 @@ test('the load test sells with the scroll, and runs by itself when asked', async
   await load.getByRole('button', { name: 'Run it again' }).click();
   await expect.poll(sold).toBeLessThan(500);
   await expect(load.getByText('500 of 500 sold. 0 sold twice.')).toBeVisible();
-});
-
-test('the queue goes on while a visitor scrolls on, and never back', async ({ page }) => {
-  await page.goto('/');
-  const ahead = async () => numberIn(await page.locator('[data-you]').innerText());
-  const before = await ahead();
-  const height = page.viewportSize()!.height;
-  for (let i = 1; i <= 4; i++) {
-    await page.evaluate((y) => scrollTo(0, y), i * 0.18 * height);
-    await page.waitForTimeout(400);
-  }
-  await expect.poll(ahead).toBeLessThanOrEqual(before - 3);
-  const further = await ahead();
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.waitForTimeout(400);
-  expect(await ahead()).toBeLessThanOrEqual(further);
 });
 
 test.describe('a mouse wheel', () => {
@@ -469,10 +491,11 @@ test.describe('a mouse wheel', () => {
     const list = page.getByRole('listbox', { name: 'Which city?' });
     await pressUntil(page.getByRole('button', { name: 'Which city?' }), list);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    const lowerEdge = () => list.evaluate((element) => element.getBoundingClientRect().bottom);
+    await expect.poll(lowerEdge).toBeLessThanOrEqual(640);
     await page.waitForTimeout(700);
     const before = await page.evaluate(() => scrollY);
     const { x, y, width, height } = (await list.boundingBox())!;
-    expect(y + height).toBeLessThanOrEqual(640);
     await page.mouse.move(x + width / 2, y + height / 2);
     await page.mouse.wheel(0, 150);
     await expect.poll(() => list.evaluate((element) => element.scrollTop)).toBeGreaterThan(50);
@@ -489,43 +512,31 @@ test.describe('without a script', () => {
         const [box, inside] = [await hold.boundingBox(), await hold.locator('section').boundingBox()];
         expect(box!.height).toBeCloseTo(inside!.height, 0);
       }
-      for (const hidden of await page.locator(':is(.draw-paper, .frame-poster, .stamp, .label:not([class*="opacity-"]), .mail, .early-new, .refunds .tag, .slot-ticket, .hindi-sign, [data-sold="true"] td > b)').all()) await expect(hidden).toHaveCSS('opacity', '1');
+      for (const hidden of await page.locator(':is(.frame-poster, .stamp, .label:not([class*="opacity-"]), .mail, .early-new, .refunds .tag, .hindi-sign, [data-sold="true"] td > b)').all()) await expect(hidden).toHaveCSS('opacity', '1');
     });
   }
 });
 
 for (const [path, count] of [
-  ['/', 8],
-  ['/organizers', 7],
+  ['/', 7],
+  ['/organizers', 9],
   ['/everything', 11],
+  ['/help', 6],
 ] as const) {
   test(`${path} comes to rest wherever somebody jumps to`, async ({ page }) => {
     await page.goto(path);
-    // The slabs under the queue are new ones with every step
-    const strips = page.locator('.strip');
-    // The page that shows everything has no queue at its edge: it is one from top to bottom
-    const queues = (await strips.count()) > 0;
-    expect(queues).toBe(path !== '/everything');
-    await strips.evaluateAll(([strip]) => {
-      if (!strip) return;
-      new MutationObserver((changes) => {
-        const steps = changes.filter(({ addedNodes }) => [...addedNodes].some((node) => (node as Element).matches('.strip-slabs'))).length;
-        document.body.dataset.steps = String(Number(document.body.dataset.steps ?? 0) + steps);
-      }).observe(strip, { childList: true });
-    });
     const running = () => page.evaluate(() => document.getAnimations().filter(({ playState }) => playState === 'running').length);
     const sections = await page.getByRole('main').getByRole('region').all();
     expect(sections).toHaveLength(count);
+    // Whatever a scene counts or says on the way, the page under the finger does not jump
+    const heights = () => page.locator('main section').evaluateAll((all) => all.map((section) => section.clientHeight));
+    const before = await heights();
     for (const section of sections) {
       await section.evaluate((element) => element.scrollIntoView());
       await expect(section).toBeInViewport({ ratio: 0.4 });
       await expect.poll(running).toBe(0);
+      expect(await heights()).toEqual(before);
     }
-    if (!queues) return;
-    const steps = Number(await page.evaluate(() => document.body.dataset.steps));
-    expect(steps).toBeGreaterThan(0);
-    // Three more: the place out of the tab, the first one to go in, and one to spare
-    expect(steps).toBeLessThanOrEqual(sections.length + 3);
   });
 
   test(`${path} says everything without movement, and fits a small phone`, async ({ page }) => {

@@ -1,0 +1,323 @@
+/* Help: somebody holds up each group of questions, and one of them a letter to us. */
+
+@layer components {
+  .board-name {
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+
+  /* The letter */
+  .contact {
+    position: relative;
+    overflow: clip;
+    padding: 1.4rem 1.25rem 0;
+    h1 {
+      font-size: 3.6rem;
+    }
+    .say {
+      margin-top: 0.8rem;
+    }
+  }
+  .contact-small {
+    max-width: 24rem;
+    margin-top: 0.75rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .writes {
+    margin-top: 4.6rem;
+    > svg {
+      top: -3.5rem;
+      height: 25rem;
+      clip-path: inset(0 0 72% 0);
+    }
+    > .held {
+      rotate: 1.6deg;
+    }
+    .hand {
+      left: 3.4rem;
+    }
+    .hand + .hand {
+      left: auto;
+      right: 3.4rem;
+    }
+  }
+  .envelope {
+    position: relative;
+    padding: 1.5rem 1.25rem 2.4rem;
+    /* By air mail */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 0.7em;
+      background: repeating-linear-gradient(115deg, #e5371f 0 1.4em, #f8f3ea 1.4em 2.4em, #2440e0 2.4em 3.8em, #f8f3ea 3.8em 4.8em);
+    }
+    h2 {
+      max-width: 7em;
+      font-size: 1.75rem;
+    }
+  }
+  .postage {
+    position: absolute;
+    right: 1rem;
+    top: 1.1rem;
+    display: grid;
+    place-items: center;
+    width: 3.2em;
+    height: 3.9em;
+    background: #f8b617;
+    outline: 0.35em dotted #f8f3ea;
+    outline-offset: -0.17em;
+    --curtain: #a80f47;
+    > svg {
+      width: 1.8em;
+      height: auto;
+    }
+  }
+  .envelope-says {
+    max-width: 25em;
+    margin-top: 0.9em;
+    font-weight: 600;
+    line-height: 1.32;
+    text-wrap: pretty;
+  }
+  .envelope-none {
+    font-size: 1.125rem;
+  }
+  /* As large as it can be on one line */
+  .address {
+    display: block;
+    width: fit-content;
+    margin-top: 0.5em;
+    font-size: min(1.75rem, 135vw / var(--long));
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.14em;
+  }
+  .envelope-press {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-top: 1.2rem;
+  }
+
+  /* On a phone one of them holds all the names */
+  .askers {
+    margin: 6.4rem 0 0;
+    padding-bottom: 2.4rem;
+    li:not(:first-child) :is(.holder > svg, .hand) {
+      visibility: hidden;
+    }
+    .holder > svg {
+      top: -3.7rem;
+      height: 24rem;
+      clip-path: inset(0 0 72% 0);
+    }
+    .board-name {
+      height: 3.45rem;
+      background: #0a090b;
+      color: #f8f3ea;
+      font-size: 1.5rem;
+      &:focus-visible {
+        outline-color: #f8f3ea;
+        outline-offset: -4px;
+      }
+    }
+  }
+  @media (hover: hover) {
+    .askers .board-name:hover {
+      text-decoration: underline;
+      text-decoration-thickness: 0.07em;
+      text-underline-offset: 0.18em;
+    }
+  }
+
+  /* The questions */
+  .asks {
+    overflow: clip;
+    padding: 2.2rem 1.25rem 3rem;
+    dl {
+      display: grid;
+      gap: 2.25rem;
+    }
+    dt {
+      font-size: 1.75rem;
+      line-height: 1;
+    }
+    dd {
+      max-width: 36rem;
+      margin-top: 0.6rem;
+      font-size: 1.125rem;
+      font-weight: 500;
+      line-height: 1.38;
+      text-wrap: pretty;
+    }
+  }
+  .asker {
+    width: 16rem;
+    margin: 0 auto 2.2rem;
+    padding-top: 3.7rem;
+    > svg {
+      top: 0;
+      height: 24rem;
+      clip-path: inset(0 0 72% 0);
+    }
+    .board-name {
+      padding: 0.42em 0.4em 0.55em;
+      font-size: 2.4rem;
+      line-height: 0.98;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .contact {
+      min-height: calc(100svh - var(--stays));
+      padding: 2.4em max(3em, 50% - 42em) 0;
+      font-size: clamp(0.71rem, min(1.111vw, 1.778svh), 1.2rem);
+      h1 {
+        font-size: 6.75em;
+      }
+      .say {
+        font-size: 1.375em;
+      }
+    }
+    .contact-words {
+      width: 34em;
+    }
+    .contact-small {
+      max-width: 24em;
+      font-size: max(1em, 0.9375rem);
+    }
+    .writes {
+      position: absolute;
+      right: max(4.5em, 50% - 40.5em);
+      top: 7em;
+      width: 40em;
+      margin: 0;
+      > svg {
+        top: -5.2em;
+        height: 52em;
+        clip-path: none;
+      }
+      .hand {
+        left: 6.5em;
+        top: -1.2em;
+        width: 3.6em;
+      }
+      .hand + .hand {
+        left: auto;
+        right: 6.5em;
+      }
+    }
+    .envelope {
+      min-height: 19em;
+      padding: 2.9em 2em 2em 3em;
+      h2 {
+        max-width: none;
+        font-size: 2.4em;
+      }
+    }
+    .postage {
+      right: 1.4em;
+      top: 1.1em;
+      width: 5.2em;
+      height: 6.2em;
+      > svg {
+        width: 2.9em;
+      }
+    }
+    .envelope-says {
+      font-size: max(1.125em, 0.9375rem);
+    }
+    .envelope-none {
+      max-width: 21em;
+      font-size: 1.375em;
+    }
+    .address {
+      margin-top: 0.4em;
+      font-size: min(2.9em, 62em / var(--long));
+    }
+    .askers {
+      position: absolute;
+      inset: auto max(3em, 50% - 42em) 0;
+      margin: 0;
+      padding: 0;
+      > ul {
+        display: flex;
+        gap: 1.5em;
+        height: 17em;
+      }
+      li {
+        flex: 1;
+      }
+      li:not(:first-child) :is(.holder > svg, .hand) {
+        visibility: visible;
+      }
+      .holder {
+        padding-top: 3.7em;
+        > svg {
+          top: 0;
+          height: 24em;
+          clip-path: none;
+        }
+      }
+      .board-name {
+        height: 4.2em;
+        padding: 0 0.4em 0.15em;
+        background: var(--ground);
+        color: var(--on);
+        font-size: 1.75em;
+        line-height: 0.98;
+        &:focus-visible {
+          outline-color: var(--on);
+        }
+      }
+    }
+
+    .asks {
+      position: relative;
+      --edge: max(3em, 50% - 42em);
+      min-height: 27em;
+      padding: 6em var(--edge) 5em calc(var(--edge) + 30em);
+      font-size: clamp(0.71rem, 1.111vw, 1.2rem);
+      dl {
+        grid-template-columns: 1fr 1fr;
+        gap: 2.6em 3.4em;
+      }
+      dt {
+        font-size: 1.75em;
+      }
+      dd {
+        margin-top: 0.55em;
+        font-size: max(1.1875em, 1rem);
+      }
+    }
+    .asker {
+      position: absolute;
+      left: var(--edge);
+      top: 1.7em;
+      bottom: 0;
+      width: 22em;
+      margin: 0;
+      padding-top: 4.3em;
+      > svg {
+        height: 31em;
+        clip-path: none;
+      }
+      /* As tall as the questions are long */
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 20em calc(50% - 4.12em) 0;
+        background: linear-gradient(90deg, #0000 70%, rgb(10 9 11 / 0.28) 0) var(--body);
+      }
+      .board-name {
+        font-size: 3.1em;
+      }
+    }
+  }
+}

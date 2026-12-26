@@ -146,6 +146,14 @@
     }
   }
 
+  .switch-name {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 2.75rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
   .switch {
     appearance: none;
     position: relative;

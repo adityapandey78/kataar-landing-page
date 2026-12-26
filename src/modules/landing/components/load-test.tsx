@@ -73,7 +73,7 @@ export function LoadTest() {
   const done = sold === SEATS_ON_SALE;
   return (
     <div ref={scene} className="night hold hold-wide" style={{ '--hold': 0.6 } as CSSProperties}>
-      <section aria-labelledby="test-title" data-stop data-people={BUYERS} className="full test">
+      <section aria-labelledby="test-title" className="full test">
         <div className="test-picture">
           <canvas ref={canvas}>{formatCount(BUYERS)} dots rush at 500 squares. Each square lights up once.</canvas>
         </div>
@@ -88,7 +88,7 @@ export function LoadTest() {
             <p className="say mt-3">Watch your own sale live: seats sold, held and free, every few seconds.</p>
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Button onClick={runAgain}>Run it again</Button>
-              <p className="figures font-bold">{done ? `${SEATS_ON_SALE} of ${SEATS_ON_SALE} sold. 0 sold twice.` : `${sold} of ${SEATS_ON_SALE} sold`}</p>
+              <p className="figures font-bold max-lg:w-full">{done ? `${SEATS_ON_SALE} of ${SEATS_ON_SALE} sold. 0 sold twice.` : `${sold} of ${SEATS_ON_SALE} sold`}</p>
             </div>
             <p className="mt-5 max-w-[32rem] text-mute">On one laptop, 1,000 buyers at a time, without the waiting room. The numbers are real, the picture is drawn.</p>
           </div>
