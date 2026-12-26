@@ -156,54 +156,6 @@
       0 30px 60px -20px var(--shade, rgb(0 0 0 / 0.8));
   }
 
-  .ticket {
-    --notch: 11px;
-    filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.25)) drop-shadow(0 30px 40px var(--shade, rgb(0 0 0 / 0.65)));
-  }
-  .ticket-top,
-  .ticket-stub {
-    /* Overlap by a pixel, or a seam shows between the two halves */
-    margin-top: -1px;
-    position: relative;
-    overflow: hidden;
-    background: var(--stock);
-    color: var(--print);
-  }
-  .ticket-top {
-    border-radius: 0.5rem 0.5rem 0 0;
-    mask:
-      radial-gradient(circle var(--notch) at 0 100%, #0000 97%, #000) 0 0 / 51% 100% no-repeat,
-      radial-gradient(circle var(--notch) at 100% 100%, #0000 97%, #000) 100% 0 / 51% 100% no-repeat;
-  }
-  .ticket-stub {
-    /* Overlap by a pixel, or a seam shows between the two halves */
-    margin-top: -1px;
-    /* Notches at the top, a scalloped tear along the bottom */
-    mask:
-      radial-gradient(circle var(--notch) at 0 0, #0000 97%, #000) 0 0 / 51% calc(100% - 7px) no-repeat,
-      radial-gradient(circle var(--notch) at 100% 0, #0000 97%, #000) 100% 0 / 51% calc(100% - 7px) no-repeat,
-      radial-gradient(circle 4.5px at 50% calc(100% + 0.5px), #0000 96%, #000) 0 100% / 13px 8px round no-repeat;
-    mask-repeat: no-repeat, no-repeat, round no-repeat;
-  }
-  .ticket-stub::before {
-    content: "";
-    position: absolute;
-    inset: -2px calc(var(--notch) + 7px) auto;
-    height: 4px;
-    background: radial-gradient(circle, var(--color-canvas) 1.8px, #0000 2.2px) 0 0 / 9px 4px round;
-  }
-
-  /* One pass of light when a ticket arrives */
-  .sheen::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(105deg, #0000 40%, rgb(255 255 255 / 0.55) 50%, #0000 60%) no-repeat 0 0 / 250% 100%;
-    mix-blend-mode: soft-light;
-    animation: sheen 1100ms 350ms var(--ease-in-out) both;
-  }
-
   /* Printed on the same stock as the store's type, torn off along the bottom */
   .receipt {
     filter: drop-shadow(0 24px 32px var(--shade, rgb(0 0 0 / 0.65)));
@@ -230,20 +182,6 @@
     transform: rotate(-9deg);
   }
 }
-@keyframes sheen {
-  from {
-    background-position: 130% 0;
-  }
-  to {
-    background-position: -30% 0;
-  }
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -251,11 +189,5 @@
   ::after,
   ::backdrop {
     transition-duration: 1ms !important;
-  }
-  .sheen::after {
-    animation: none;
-  }
-  .sheen::after {
-    display: none;
   }
 }

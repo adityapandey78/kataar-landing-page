@@ -53,7 +53,7 @@ export function RefundAll() {
     play(off ? 'drop' : 'seat');
   };
   return (
-    <section ref={scene} aria-labelledby="refund-title" data-stop data-rest className="dusk full refunds">
+    <section ref={scene} aria-labelledby="refund-title" className="dusk full refunds">
       <div className="scene">
         <Words id="refund-title" title="One press refunds the whole room." says="Everyone who paid online gets an email and all their money back, so you only have to tell Uncle.">
           <div className="scene-press">

@@ -27,10 +27,10 @@ export function CalledOff() {
     ]);
   });
   return (
-    <section ref={scene} aria-labelledby="off-title" data-stop data-rest className="on-paper called-off">
+    <section ref={scene} aria-labelledby="off-title" className="on-paper called-off">
       <div className="scene">
         <Words id="off-title" title="Cancelled? You get every rupee back." says="The booking fee too, and you don't have to ask.">
-          <p className="scene-small">Only moved to another day? You have 7 days to give your tickets back for the full price, booking fee included. Paid at the door? The organizer gives you that back.</p>
+          <p className="scene-small">Only moved to another day? Give your whole order back for the full price, booking fee included. You have 7 days, or until the show starts if that is sooner. Paid at the door? The organizer gives you that back.</p>
         </Words>
         <p className="sr-only">A concert is cancelled. An email arrives, and the full ₹1,035.40 goes back to the buyer.</p>
         <div aria-hidden className="called-off-paper">

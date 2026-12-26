@@ -8,7 +8,6 @@ import { formatCountdown } from '@/common/helpers/format';
 import { play } from '@/common/helpers/sound';
 import { useEvery } from '@/common/hooks/use-every';
 import { Awning } from '@/modules/landing/components/street';
-import { useYou } from '@/modules/landing/components/you';
 import { FIRST_SEAT, HOLD_SECONDS, SEAT_COUNT, SEATS_IN_ROW } from '@/modules/landing/constants';
 import { openSale, rowAndNumber, type Sale, type SaleAction, seatWords, sell } from '@/modules/landing/helpers/sale';
 import { useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
@@ -28,7 +27,6 @@ const STEPS = ['Tap the seat you want.', `It's held for ${HOLD_SECONDS / 60} min
 
 /** The counter from close by. Its window is a seat map that sells. */
 export function YourTurn() {
-  const { sit } = useYou();
   const [sale, act] = useReducer(sell, undefined, openSale);
   const [reached, setReached] = useState(FIRST_SEAT);
   const [rivals, setRivals] = useState(0);
@@ -62,15 +60,13 @@ export function YourTurn() {
   const answer = (type: 'hold' | 'pay' | 'drop' | 'again') => {
     setQuicker(false);
     act({ type });
-    if (type === 'pay') sit(sale.mine);
-    if (type === 'again') sit(null);
     if (type === 'hold') play('hold');
   };
 
   const done = stepsDone(sale);
 
   return (
-    <section aria-labelledby="turn-title" data-stop data-turn className="night full turn">
+    <section aria-labelledby="turn-title" className="night full turn">
       <div ref={counter} className="booth">
         <Awning id="booth-awning" />
         <p aria-hidden className="booth-sign">
@@ -112,7 +108,7 @@ export function YourTurn() {
       </div>
       <div className="turn-words">
         <h2 id="turn-title" className="headline">
-          Your turn. Pick a seat.
+          Where would you sit?
         </h2>
       </div>
       <div className="turn-slip">

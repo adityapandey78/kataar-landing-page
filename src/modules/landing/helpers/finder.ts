@@ -1,5 +1,5 @@
 import { CATEGORIES } from '@/common/constants/categories';
-import { appLink } from '@/common/helpers/app-link';
+import { demoLink } from '@/common/helpers/app-link';
 import { CITIES, type City, citiesStarting, cityNamed } from '@/common/helpers/cities';
 import type { Option } from '@/common/types/option';
 
@@ -20,5 +20,5 @@ export const placesFor = (typed: string): Option[] => (typed.trim() ? citiesStar
 /** Explore turns this into the address of its list. */
 export function exploreLink(kind: string, city: string, app?: string): string {
   const asked = new URLSearchParams(Object.entries({ category: kind, city }).filter(([, value]) => value !== ANY));
-  return appLink(asked.size > 0 ? `/explore?${asked}` : '/explore', app);
+  return demoLink('buyer', asked.size > 0 ? `/explore?${asked}` : '/explore', app);
 }

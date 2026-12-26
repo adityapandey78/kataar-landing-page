@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { APP_IS_OPEN, appLink } from '@/common/helpers/app-link';
+import { demoLink, HAS_DEMO, STORE } from '@/common/helpers/app-link';
 import { Logo, Mark } from '@/modules/landing/components/logo';
 import { useGroundUnder, useWayDown } from '@/modules/landing/hooks/use-header';
 
-const BUYERS = { links: [['/organizers', 'Sell tickets'], ...(APP_IS_OPEN ? [[appLink('/tickets'), 'My tickets']] : [])], main: [appLink('/explore'), 'Find an event'] };
-const ORGANIZERS = { links: [['/', 'For buyers'], ...(APP_IS_OPEN ? [[appLink('/login'), 'Log in']] : [])], main: [appLink('/signup'), 'Open your store'] };
+const BUYERS = { links: [['/organizers', 'Sell tickets'], ...(HAS_DEMO ? [[demoLink('buyer', '/tickets'), 'My tickets']] : [])], main: [demoLink('buyer', '/explore'), HAS_DEMO ? 'Try the demo' : 'Find an event'] };
+const ORGANIZERS = { links: [['/', 'For buyers']], main: [demoLink('organizer'), STORE] };
 
 /** Stays at the top of every page, in the colour of what is under it. On a phone it leaves on the way down, and is back on the way up. */
 export function Top() {

@@ -3,7 +3,7 @@ import { OrganizersPage } from '@/modules/landing/pages/organizers-page';
 
 export const metadata: Metadata = {
   title: { absolute: 'Kataar: sell tickets for your show from your own page' },
-  description: "Open your own store page, draw your venue, share one link and watch tickets sell live. Every order comes with the buyer's email.",
+  description: "Your own ticket page and the email of everyone who buys, for 2% of each ticket plus GST. Nobody can pay to stand in front of you. Not open yet.",
 };
 
 export default function Page() {

@@ -32,7 +32,7 @@ export function OrdersList() {
   const shown = sold ?? CAME;
   const full = shown === ORDERS.length;
   return (
-    <section aria-labelledby="orders-title" data-stop data-rest className="on-paper full orders">
+    <section aria-labelledby="orders-title" className="on-paper full orders">
       <div className="orders-words">
         <h2 id="orders-title" className="headline">
           The crowd leaves. The emails stay.

@@ -450,6 +450,9 @@
       font-size: min(13.6 * var(--u, 1rem), 24.5svh);
     }
     .hero {
+      .shout {
+        font-size: min(12.5 * var(--u, 1rem), 23svh);
+      }
       .say {
         max-width: 38em;
         margin-top: 1.9em;
@@ -1477,6 +1480,14 @@
     font-size: 2.125rem;
     line-height: 1;
     text-wrap: pretty;
+  }
+  .missing-help {
+    max-width: none;
+    margin: 1.5rem 0 0;
+    a {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
   }
   @media (width >= 64rem) {
     .missing {

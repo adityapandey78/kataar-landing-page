@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { BehindTheCounter } from '@/modules/landing/components/behind-the-counter';
 import { BoxOffice } from '@/modules/landing/components/box-office';
 import { Crowd } from '@/modules/landing/components/crowd';
@@ -27,7 +28,7 @@ export function EverythingPage() {
       <section data-fold="right" className="on-deep group hero">
         <div className="wide">
           <h1 className="shout" style={{ textShadow: SHADE }}>
-            We do more <span className="block">than queue.</span>
+            What you get, <span className="block">in one queue.</span>
           </h1>
           <p className="say">What you get when you're going, what you get when you're selling, and at the end, what you don't get yet.</p>
         </div>
@@ -93,6 +94,9 @@ export function EverythingPage() {
       <section aria-label="What is missing" data-fold="right" className="noon group">
         <p className="wide display missing">
           Four things are missing, and you should hear it from us: passing a ticket to a friend, reselling it, scanning at the door, and payouts to your bank.
+        </p>
+        <p className="wide say missing-help">
+          Still wondering about something? The short answers are in <Link href="/help">Help</Link>.
         </p>
         <Crowd ground="noon" way="right" shape="blank" from={47} boards={['', '', '', '']} />
       </section>

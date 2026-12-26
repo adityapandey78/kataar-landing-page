@@ -8,7 +8,7 @@ import { lookOf, YOU } from '@/modules/landing/helpers/crowd';
 
 /** Made up, like the show of the page. The ids were chosen for their inks. */
 const ON_THE_WALL = [
-  { id: 'garba-2', name: 'Garba Till Late', at: { left: '4%', top: '5%', width: '43%', rotate: '-3deg' } },
+  { id: 'garba-22', name: 'Garba Till Late', at: { left: '4%', top: '5%', width: '43%', rotate: '-3deg' } },
   { ...UNCLE, at: { left: '53%', top: '3%', width: '43%', rotate: '2deg' } },
   { id: SHOW.id, name: SHOW.name, at: { left: '40%', top: '39%', width: '50%', rotate: '-1deg' } },
 ];

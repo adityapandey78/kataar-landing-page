@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import { BuyersPage } from '@/modules/landing/pages/buyers-page';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Kataar: find events in your city and book your seat' },
-  description: 'Search events by city, date and category. Pick your exact seat on a live map, pay by UPI or card, and keep your ticket on your phone.',
+  title: { absolute: 'Kataar: find a show, the soonest first' },
+  description: 'A ticket site where the shows stand in a queue, and nobody can pay to go first. See the full price and the age limit before you pay. Not open yet.',
 };
 
 export default function Page() {
