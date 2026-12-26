@@ -1,0 +1,44 @@
+@layer components {
+  .stage-audience {
+    --person: 4.6rem;
+    --body-shade: 0;
+    position: relative;
+    z-index: 3;
+    height: 6.5rem;
+    margin-top: -1.1rem;
+    pointer-events: none;
+    > div {
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      display: flex;
+      translate: -50%;
+    }
+    > :first-child {
+      bottom: calc(var(--person) * 0.3);
+      margin-left: calc(var(--person) * 0.5);
+    }
+    svg {
+      flex: none;
+      width: calc(var(--person) * 1.2);
+      height: calc(var(--person) * 3.767);
+      /* The shoulders touch, and the seats hide the rest */
+      margin: 0 calc(var(--person) * -0.11) calc(var(--person) * -2.58);
+      overflow: visible;
+      transform-origin: 50% 45%;
+    }
+  }
+  /* Behind their backs, until the scroll raises them */
+  .raised-arms {
+    transform: translateY(75px);
+  }
+  @media (width >= 64rem) {
+    .stage-audience {
+      --person: calc(var(--scene-height) * 0.165);
+      position: absolute;
+      inset: auto 0 0;
+      height: 0;
+      margin: 0;
+    }
+  }
+}

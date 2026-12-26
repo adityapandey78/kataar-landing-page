@@ -1,0 +1,88 @@
+@layer components {
+  /* What the section below begins with */
+  .event-kinds-scene.pinned {
+    background: var(--ink-violet);
+  }
+  .event-kinds {
+    position: relative;
+    overflow: clip;
+  }
+  .event-kinds-curtain {
+    position: absolute;
+    z-index: 1;
+    left: -14vw;
+    top: 1rem;
+    height: 14rem;
+    overflow: visible;
+  }
+  .event-kinds-title {
+    display: grid;
+    align-items: end;
+    height: 15rem;
+    padding: 0 1.25rem 0 46vw;
+  }
+  .event-kinds-words {
+    display: grid;
+    gap: 1.8%;
+    position: relative;
+    margin: 1.25rem 1.25rem 3.25rem;
+    a {
+      outline-offset: 4px;
+    }
+    svg {
+      display: block;
+      overflow: visible;
+    }
+    text {
+      font-weight: 800;
+      font-stretch: 85%;
+      /* A dark picture would bite into the letter: the stage is dark too */
+      stroke-width: 0.03em;
+      stroke-linejoin: round;
+      paint-order: stroke;
+      transition: opacity 160ms ease;
+    }
+    /* While the scroll plays, it says which word is lit */
+    &:not([data-playing]):has(a:is(:focus-visible, :active)) a:not(:focus-visible, :active) text {
+      opacity: 0.3;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      &:not([data-playing]):has(a:hover) a:not(:hover) text {
+        opacity: 0.3;
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    .event-kinds {
+      height: var(--scene-height);
+    }
+    .event-kinds-curtain {
+      left: 0;
+      top: 0;
+      height: calc(var(--scene-height) * 0.86);
+    }
+    /* All five fit. The scene begins closer to them */
+    .event-kinds-words {
+      position: absolute;
+      top: calc(var(--scene-height) * 0.045);
+      left: calc(var(--scene-height) * 0.782 + 2vw);
+      width: calc(var(--scene-height) * 0.615);
+      margin: 0;
+      transform-origin: 0 0;
+    }
+    .event-kinds-title {
+      /* Printed on the closed curtain, and gone with it. A screen reader still says it */
+      opacity: 0;
+      position: absolute;
+      z-index: 2;
+      left: 3rem;
+      top: calc(var(--scene-height) * 0.3);
+      height: auto;
+      padding: 0;
+      color: var(--ink-black);
+      font-size: min(13vw, var(--scene-height) * 0.27);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  }
+}

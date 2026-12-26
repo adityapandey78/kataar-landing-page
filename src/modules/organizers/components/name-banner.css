@@ -1,0 +1,22 @@
+@layer components {
+  .name-banner {
+    container-type: inline-size;
+    width: 100%;
+    > p {
+      font-size: var(--narrow-size);
+      font-weight: 800;
+      font-stretch: 75%;
+      line-height: 0.86;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .name-banner > p {
+      font-size: var(--wide-size);
+    }
+  }
+}

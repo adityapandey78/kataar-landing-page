@@ -1,0 +1,10 @@
+@layer components {
+  .still-missing-help {
+    max-width: 108rem;
+    margin-top: 1.5rem;
+    a {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+}

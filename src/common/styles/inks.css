@@ -1,0 +1,19 @@
+/* The same as `constants/ink.ts`, which a test checks. */
+:root {
+  --ink-yellow: #f8b617;
+  --ink-amber: #ffb84d;
+  --ink-ochre: #e09a10;
+  --ink-red: #e5371f;
+  --ink-pink: #ff3d7f;
+  --ink-dark-pink: #d4205f;
+  --ink-violet: #8020e4;
+  --ink-dark-violet: #3d0c8c;
+  --ink-lilac: #cda8ff;
+  --ink-maroon: #5c1537;
+  --ink-blue: #2440e0;
+  --ink-dark-blue: #14248a;
+  --ink-teal: #0f7f8c;
+  --ink-paper: #f8f3ea;
+  --ink-black: #0a090b;
+  --ink-dark-grey: #232026;
+}

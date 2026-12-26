@@ -1,0 +1,40 @@
+@layer components {
+  .two-halves[data-rope-side]::before {
+    left: 0;
+    border-width: 0 0 var(--rope-width);
+    border-radius: 0;
+  }
+  .two-halves {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: calc(100svh - var(--header-height));
+    > .page-width {
+      padding-top: 1rem;
+    }
+    .lead {
+      max-width: 34rem;
+      margin-top: 2.25rem;
+    }
+    .board:hover {
+      background: #fff;
+    }
+  }
+  @media (width >= 64rem) {
+    .two-halves {
+      .giant-title {
+        font-size: min(12.5 * var(--unit, 1rem), 23svh);
+      }
+      .lead {
+        max-width: 38em;
+        margin-top: 1.9em;
+        font-size: calc(1.375 * var(--unit));
+      }
+      .crowd {
+        flex: 1 0 14em;
+        height: auto;
+        margin: 0;
+      }
+    }
+  }
+}

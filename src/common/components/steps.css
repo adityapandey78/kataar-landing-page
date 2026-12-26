@@ -1,0 +1,199 @@
+@layer components {
+  .steps {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2rem;
+    padding-block: 3.5rem 4rem;
+    overflow: clip;
+  }
+  .frames {
+    display: grid;
+    gap: 1.25rem;
+    > li {
+      display: grid;
+      grid-template-columns: 42% 1fr;
+      align-items: center;
+      gap: 1.125rem;
+    }
+    h3 {
+      font-size: 1.75rem;
+      line-height: 1;
+    }
+    p {
+      font-weight: 600;
+      line-height: 1.32;
+      text-wrap: pretty;
+    }
+  }
+  .frame {
+    position: relative;
+    container-type: size;
+    aspect-ratio: 1;
+    overflow: clip;
+    background: var(--wall);
+    color: var(--ink-black);
+    > svg:not(.frame-visitor) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .frames > li {
+    --visitor-head: var(--ink-paper);
+  }
+  .frames > :nth-child(1) {
+    --wall: var(--ink-yellow);
+    --visitor-head: var(--ink-black);
+  }
+  .frames > :nth-child(2) {
+    --wall: var(--ink-blue);
+  }
+  .frames > :nth-child(3) {
+    --wall: var(--ink-teal);
+  }
+  .frames > :nth-child(4) {
+    --wall: var(--ink-black);
+  }
+  .frame-text {
+    display: grid;
+    gap: 0.5rem;
+    > .figures {
+      font-size: 2.5rem;
+      line-height: 0.8;
+    }
+  }
+  .frame-poster {
+    position: absolute;
+    aspect-ratio: 4 / 5;
+  }
+  .frame-visitor {
+    position: absolute;
+    left: 7cqw;
+    bottom: -14cqh;
+    height: 78cqh;
+    width: auto;
+  }
+  .frame .tag {
+    font-size: clamp(0.8125rem, 8.5cqw, 1.75rem);
+  }
+  .frame-phone {
+    position: absolute;
+    left: 40cqw;
+    bottom: -4cqh;
+    width: 50cqw;
+    height: 88cqh;
+    padding: 5cqw 4.5cqw;
+    border: 2.6cqw solid var(--ink-black);
+    border-radius: 9cqw;
+    background: var(--ink-paper);
+    font-size: 6.2cqw;
+    font-weight: 800;
+    line-height: 1.1;
+    > p {
+      display: flex;
+      justify-content: space-between;
+      font: inherit;
+      &:nth-of-type(2) {
+        margin-top: 8cqh;
+      }
+    }
+    > i {
+      display: block;
+      height: 7cqw;
+      margin: 2cqw 0 5cqh;
+      background: var(--ink-black);
+    }
+    > span {
+      display: block;
+      margin-top: 2cqw;
+      padding: 2cqw 2.6cqw 2.4cqw;
+      box-shadow: inset 0 0 0 0.6cqw var(--ink-black);
+    }
+    > strong {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 12cqh;
+      width: fit-content;
+      margin: 0 auto;
+      font-size: 13cqw;
+      font-weight: 400;
+      background: var(--color-rani);
+      border-color: var(--ink-black);
+      outline-color: var(--color-rani);
+      color: var(--ink-black);
+    }
+  }
+  .frame .frame-date,
+  .frame .frame-price {
+    left: auto;
+    right: 4cqw;
+    translate: none;
+    &::after {
+      content: none;
+    }
+  }
+  .frame .frame-date {
+    bottom: 26cqh;
+    rotate: 3deg;
+  }
+  .frame .frame-price {
+    bottom: 8cqh;
+    rotate: -4deg;
+  }
+  .frame-shared {
+    position: absolute;
+    left: calc(6cqw + var(--place) * 25cqw);
+    top: calc(7cqh + var(--place) * 11cqh);
+    width: 38cqw;
+    padding: 2cqw 2cqw 0;
+    border: 2cqw solid var(--ink-black);
+    border-radius: 6cqw;
+    background: var(--ink-paper);
+    aspect-ratio: 4 / 6.6;
+    > .poster {
+      height: auto;
+      aspect-ratio: 4 / 5;
+    }
+    > b {
+      display: block;
+      margin-top: 2cqw;
+      padding: 1cqw 0 1.6cqw;
+      background: var(--ink-black);
+      color: var(--ink-paper);
+      font-size: 5.4cqw;
+      line-height: 1.2;
+      text-align: center;
+    }
+  }
+  @media (width >= 64rem) {
+    .frames {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+      > li {
+        grid-template-columns: 1fr;
+        align-content: start;
+      }
+      h3 {
+        font-size: min(2.6vw, 2.5rem);
+      }
+      p {
+        font-size: 1.1875rem;
+      }
+    }
+    .frame {
+      aspect-ratio: auto;
+      height: min(30vw, 50svh);
+    }
+    .frame-text {
+      grid-template-columns: auto 1fr;
+      gap: 0.5rem 0.875rem;
+      align-items: baseline;
+      > .figures {
+        font-size: min(4.4vw, 4.25rem);
+        grid-row: span 2;
+      }
+    }
+  }
+}

@@ -1,0 +1,131 @@
+@layer components {
+  .one-price {
+    position: relative;
+    height: 85vw;
+    margin: 3rem -1.25rem 0;
+    .scene-label {
+      position: absolute;
+      z-index: 2;
+      left: 0.4rem;
+      top: -0.8rem;
+      background: var(--ink-black);
+      color: var(--ink-paper);
+      font-size: 0.8125rem;
+    }
+  }
+  .one-price-poster,
+  .one-price-map,
+  .one-price-slip {
+    position: absolute;
+    top: 3vw;
+  }
+  .one-price-poster {
+    left: 3vw;
+    width: 52vw;
+    rotate: -4deg;
+  }
+  .one-price-map {
+    left: 27vw;
+    rotate: 1deg;
+    > svg {
+      width: 50vw;
+      height: 64vw;
+      border: 0.45rem solid var(--ink-paper);
+      border-radius: 1.4rem;
+      background: var(--ink-black);
+    }
+  }
+  @media (width < 64rem) {
+    /* Over the slip, which would cover it */
+    .one-price-map > .scene-label {
+      top: -2.6rem;
+    }
+  }
+  .one-price-slip {
+    left: 47vw;
+    rotate: 3deg;
+    > .payment-slip {
+      width: 51vw;
+      height: 75vw;
+      padding: 1.6rem 0.7rem 1rem;
+      font-size: 0.8125rem;
+    }
+  }
+  .one-price-band {
+    position: absolute;
+    z-index: 3;
+    inset: 35vw 0 auto;
+    padding: 0.02em 0 0.09em;
+    background: var(--ink-black);
+    color: var(--ink-paper);
+    font-size: 18.5vw;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-align: center;
+  }
+  .one-price-again {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    top: 56vw;
+    padding: 0.3em 0.6em 0.38em;
+    background: var(--color-rani);
+    color: #1a0009;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+    translate: -50%;
+    rotate: -2deg;
+  }
+  @media (width >= 64rem) {
+    .one-price {
+      height: 35.5em;
+      margin: 1.5em 0 0;
+      .scene-label {
+        left: 1em;
+        font-size: max(1.0625em, 0.875rem);
+      }
+    }
+    .one-price-poster,
+    .one-price-map,
+    .one-price-slip {
+      top: 1.5em;
+    }
+    .one-price-poster {
+      left: 6em;
+      width: 25em;
+    }
+    .one-price-map {
+      left: 28.5em;
+      > svg {
+        width: 24.5em;
+        height: 31em;
+        border-width: 0.9em;
+      }
+    }
+    .one-price-slip {
+      left: 50em;
+      > .payment-slip {
+        width: 19.2em;
+        height: 24.8em;
+        padding: 2.4em 1.4em 1.2em;
+        font-size: 1.25em;
+      }
+    }
+    .one-price-band {
+      inset: 1.11em 0.1em auto;
+      font-size: 11em;
+    }
+    .one-price-again {
+      left: auto;
+      right: 3.6em;
+      top: 17.6em;
+      font-size: 1.375em;
+      translate: none;
+    }
+    [aria-labelledby='price-title'] .lead {
+      max-width: none;
+    }
+  }
+}

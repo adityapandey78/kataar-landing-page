@@ -1,15 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { onSoundChange, play, setSound, soundIsOn } from '@/common/helpers/sound';
+import { subscribeToSound, playSound, setSound, soundIsOn } from '@/common/helpers/sound';
 
 const vibrate = vi.fn<(pattern: number[]) => boolean>();
 let round = 0;
-let finger = false;
-let still = false;
+let isTouch = false;
+let wantsLessMotion = false;
 const page = { hidden: false };
 const activation = { hasBeenActive: true };
 
 type Kept = Record<string, string>;
-/** What it holds are its own keys, as in a browser. */
 const storage = () =>
   Object.create({
     getItem(this: Kept, key: string) {
@@ -35,14 +34,16 @@ beforeEach(() => {
   vi.useFakeTimers();
   // Later than the last test, so that no pause of its sounds is left. The clock of `performance` starts at nothing each time
   vi.advanceTimersByTime((round += 60_000));
-  [finger, still, page.hidden, activation.hasBeenActive] = [false, false, false, true];
+  [isTouch, wantsLessMotion, page.hidden, activation.hasBeenActive] = [false, false, false, true];
   vibrate.mockClear();
   vi.stubGlobal('window', new EventTarget());
   vi.stubGlobal('StorageEvent', class extends Event {});
   vi.stubGlobal('document', page);
   vi.stubGlobal('localStorage', storage());
   vi.stubGlobal('sessionStorage', storage());
-  vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('coarse') ? finger : still }));
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query.includes('coarse') ? isTouch : !wantsLessMotion,
+  }));
   vi.stubGlobal('navigator', { userActivation: activation, vibrate });
 });
 afterEach(() => {
@@ -53,7 +54,7 @@ afterEach(() => {
 describe('the switch', () => {
   it('starts on with a mouse, and off on a phone, which may click although it is set to silent', () => {
     expect(soundIsOn()).toBe(true);
-    finger = true;
+    isTouch = true;
     expect(soundIsOn()).toBe(false);
   });
 
@@ -77,7 +78,7 @@ describe('the switch', () => {
 
   it('tells who shows it', () => {
     const tell = vi.fn<() => void>();
-    const stop = onSoundChange(tell);
+    const stop = subscribeToSound(tell);
     setSound(false);
     expect(tell).toHaveBeenCalledOnce();
     stop();
@@ -91,27 +92,27 @@ describe('a sound', () => {
   beforeEach(() => setSound(false));
 
   it('comes with a buzz, also when sounds are off', () => {
-    play('seat');
+    playSound('seat');
     expect(vibrate).toHaveBeenCalledExactlyOnceWith([10]);
   });
 
   it.each([
     ['a hidden tab', () => (page.hidden = true)],
     ['a page that has not been touched yet', () => (activation.hasBeenActive = false)],
-    ['someone who wants less motion', () => (still = true)],
+    ['someone who wants less motion', () => (wantsLessMotion = true)],
   ])('stays away from %s', (_, change) => {
     change();
-    play('seat');
+    playSound('seat');
     expect(vibrate).not.toHaveBeenCalled();
   });
 
   it('does not nag at the ticket limit', () => {
-    play('limit');
+    playSound('limit');
     vi.advanceTimersByTime(1_000);
-    play('limit');
+    playSound('limit');
     expect(vibrate).toHaveBeenCalledOnce();
     vi.advanceTimersByTime(1_500);
-    play('limit');
+    playSound('limit');
     expect(vibrate).toHaveBeenCalledTimes(2);
   });
 });

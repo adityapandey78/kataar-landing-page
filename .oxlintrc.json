@@ -6,9 +6,50 @@
     "typescript/no-explicit-any": "error",
     "typescript/consistent-type-imports": "off",
     "no-console": "error",
-    "no-restricted-imports": ["error", { "patterns": [{ "group": ["./*", "../*"], "message": "Import with @/ from src." }] }],
+    "func-style": ["error", "expression"],
+    "prefer-arrow-callback": "error",
+    "curly": ["error", "all"],
+    "no-else-return": "error",
+    "no-nested-ternary": "error",
+    "default-case-last": "error",
     "react/react-in-jsx-scope": "off",
     "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
   },
-  "ignorePatterns": ["**/.next/**", "**/next-env.d.ts"]
+  "ignorePatterns": ["**/.next/**", "**/next-env.d.ts"],
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "max-lines-per-function": [
+          "error",
+          { "max": 110, "skipBlankLines": true, "skipComments": true }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "react-aria",
+                  "react-aria/*",
+                  "react-aria-components",
+                  "react-aria-components/*",
+                  "@/common/components/aria/*"
+                ],
+                "message": "Import the control from common/components/controls.tsx, which loads the library after the page."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/common/components/aria/**", "src/common/components/controls.tsx"],
+      "rules": { "no-restricted-imports": "off" }
+    },
+    {
+      "files": ["**/__test__/**", "e2e/**"],
+      "rules": { "max-lines-per-function": "off" }
+    }
+  ]
 }

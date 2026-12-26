@@ -1,0 +1,68 @@
+@layer components {
+  .waiting-room-switch {
+    margin-block: 1rem 0.5rem;
+    .switch {
+      width: 7rem;
+      height: 3.75rem;
+      border-radius: 0.8rem;
+      background: var(--ink-black);
+      box-shadow: none;
+      &::before {
+        inset: 0.4rem auto 0.4rem 0.4rem;
+        width: 2.95rem;
+        border-radius: 0.55rem;
+        background: var(--ink-paper);
+      }
+      &:checked::before {
+        background: var(--ink-pink);
+        transform: translateX(3.25rem);
+      }
+    }
+    label {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+  }
+  .waiting-room-street {
+    --pavement: var(--ink-dark-blue);
+    height: max(18rem, 42svh);
+  }
+  @media (width >= 64rem) {
+    .waiting-room-street {
+      height: max(20rem, 50svh);
+    }
+  }
+  .waiting-room-counter {
+    position: absolute;
+    left: 3vw;
+    top: 1cqh;
+    height: 57cqh;
+    width: auto;
+  }
+  .waiting-room-crowd {
+    position: absolute;
+    inset: 0;
+    /* The nearest stand before the others, and not before the rest of the page */
+    isolation: isolate;
+    > span {
+      position: absolute;
+      top: 27cqh;
+      left: 0;
+      height: calc(28cqh + var(--y) * 14cqh);
+      transform: translate(calc(3vw + 28cqh + var(--x) * (91vw - 30cqh)), calc(var(--y) * 31cqh));
+      transition: transform 760ms var(--ease-in-out);
+      transition-delay: calc(var(--index) * 9ms);
+    }
+    svg {
+      height: 100%;
+      width: auto;
+    }
+  }
+  @media (width < 64rem) {
+    .waiting-room-crowd > span {
+      top: 42cqh;
+      height: calc(21cqh + var(--y) * 9cqh);
+      transform: translate(calc(2vw + var(--x) * 88vw), calc(var(--y) * 27cqh));
+    }
+  }
+}

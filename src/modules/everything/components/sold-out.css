@@ -1,0 +1,115 @@
+@layer components {
+  .sold-out-room {
+    --freed: var(--ink-amber);
+    position: relative;
+    height: 104vw;
+    margin: 1.5rem -1.25rem 0;
+    overflow: clip;
+    &:is([data-stage='0'], [data-stage='1']) {
+      --freed: var(--ink-dark-blue);
+      .sold-out-tag {
+        opacity: 0;
+        transform: translateY(-0.6rem);
+      }
+    }
+    &[data-stage='0'] .leaving {
+      opacity: 1;
+      transform: none;
+    }
+    &:not([data-stage='3']) .sold-out-email {
+      transform: translateX(60vw);
+    }
+    > svg {
+      position: absolute;
+      right: -6vw;
+      bottom: 0;
+      height: 78vw;
+      width: auto;
+      max-width: none;
+      overflow: visible;
+      rect {
+        transition: fill 160ms ease;
+      }
+    }
+    > .concert-poster {
+      position: absolute;
+      left: 5vw;
+      top: 1vw;
+      width: 38vw;
+      rotate: -4deg;
+      > .stamp {
+        font-size: 7vw;
+      }
+    }
+    > .email-card {
+      position: absolute;
+      right: 1.25rem;
+      top: 3vw;
+      width: 50vw;
+      rotate: 1.5deg;
+    }
+  }
+  .sold-out .leaving {
+    opacity: 0;
+    transform: translateY(-2.5rem);
+    transition:
+      transform 420ms var(--ease-out),
+      opacity 300ms ease;
+  }
+  .sold-out-tag {
+    transition:
+      transform 160ms var(--ease-out),
+      opacity 160ms ease;
+  }
+  .sold-out-email {
+    transition: transform 420ms var(--ease-out);
+  }
+  @media (width >= 64rem) {
+    .scene.sold-out {
+      height: 52.75em;
+      > .scene-text {
+        position: relative;
+        z-index: 1;
+        width: 35em;
+      }
+    }
+    .sold-out-room {
+      position: absolute;
+      inset: 0;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      > svg {
+        right: 0;
+        width: 100%;
+        height: auto;
+      }
+      > .concert-poster {
+        left: 43em;
+        top: 3.2em;
+        width: 16em;
+        > .stamp {
+          font-size: 2.1em;
+        }
+      }
+      > .email-card {
+        right: 3.8em;
+        top: 5.2em;
+        width: 23em;
+        padding: 1.2em 1.4em 1.4em 4.4em;
+        font-size: 1.05em;
+        > svg {
+          left: 1.3em;
+          top: 1.3em;
+          width: 1.9em;
+        }
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sold-out-room *,
+  .early-prices > * {
+    transition: none !important;
+  }
+}

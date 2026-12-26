@@ -1,0 +1,77 @@
+@layer components {
+  .first-organizers {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--pinned-header-height));
+    padding-top: 3.5rem;
+    > .name-banner {
+      padding-inline: 1.25rem;
+      text-align: center;
+    }
+  }
+  .first-organizers-text {
+    display: grid;
+    gap: 1.25rem 4rem;
+    padding-block: 2.5rem 2rem;
+  }
+  .audience {
+    position: relative;
+    margin-top: auto;
+    padding-top: 1rem;
+    /* The edge of the stage, which also keeps the violet from the blue of the footer */
+    border-bottom: 3rem solid var(--ink-black);
+    overflow: clip;
+    /* The light of the stage does not reach the last rows */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        var(--ink-violet),
+        rgb(from var(--ink-violet) r g b / 0.7) 18%,
+        rgb(from var(--ink-violet) r g b / 0) 75%
+      );
+    }
+  }
+  .audience-row {
+    display: flex;
+    justify-content: center;
+    gap: 0.7vw;
+    margin: -1.1vw -40vw 0;
+    > svg {
+      flex: 0 0 calc(var(--audience-width, 108vw) / var(--seats));
+      height: auto;
+    }
+    &:nth-child(even) {
+      translate: 2vw;
+    }
+  }
+  @media (width < 64rem) {
+    .audience-row {
+      --audience-width: 230vw;
+      margin-inline: -90vw;
+    }
+  }
+  .stage-curtain {
+    position: absolute;
+    z-index: 1;
+    inset: 0 50% 0 0;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--ink-pink) 0 4.2vw,
+      var(--ink-dark-pink) 4.2vw 5vw
+    );
+    transform: translateX(-100%);
+    &.stage-curtain-right {
+      inset: 0 0 0 50%;
+      transform: translateX(100%);
+    }
+  }
+  @media (width >= 64rem) {
+    .first-organizers-text {
+      grid-template-columns: 1.3fr 1fr;
+      align-items: start;
+    }
+  }
+}
