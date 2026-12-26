@@ -2,7 +2,7 @@ import { randomFrom } from '@/common/helpers/poster-seed';
 
 /** The printed people of the pages. Pink is left out: it is the visitor. */
 export const LOOKS = { yellow: '#f8b617', blue: '#2440e0', red: '#e5371f', teal: '#0f7f8c', maroon: '#5c1537', deep: '#a80f47', amber: '#ffb84d', paper: '#f8f3ea', rani: '#ff3d7f' } as const;
-type Ink = keyof typeof LOOKS;
+export type Ink = keyof typeof LOOKS;
 export interface Look {
   head: string;
   body: string;
@@ -13,10 +13,13 @@ const PEOPLE: readonly (readonly [head: Ink, body: Ink])[] = [
 ];
 export const YOU: Look = { head: LOOKS.amber, body: LOOKS.rani };
 
+/** Shares no divisor with any number of looks that is left once a wall is taken out, or everybody would wear the same. */
+const NEXT_LOOK = 13;
+
 /** Whoever stands at a place looks the same each time. `wall`: what they stand in front of, where nobody in that ink could be seen. */
 export function lookOf(person: number, wall?: Ink): Look {
   const guests = PEOPLE.filter((inks) => !wall || !inks.includes(wall));
-  const [head, body] = guests[(((person * 7 + 1) % guests.length) + guests.length) % guests.length]!;
+  const [head, body] = guests[(((person * NEXT_LOOK + 1) % guests.length) + guests.length) % guests.length]!;
   return { head: LOOKS[head], body: LOOKS[body] };
 }
 

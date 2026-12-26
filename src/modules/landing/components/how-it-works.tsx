@@ -3,13 +3,13 @@ import { Poster } from '@/common/components/poster';
 import { Person } from '@/modules/landing/components/person';
 import { SeatRows } from '@/modules/landing/components/seat-rows';
 import { Steps } from '@/modules/landing/components/steps';
-import { SHOW } from '@/modules/landing/constants';
+import { SHOW, UNCLE } from '@/modules/landing/constants';
 import { lookOf, YOU } from '@/modules/landing/helpers/crowd';
 
 /** Made up, like the show of the page. The ids were chosen for their inks. */
 const ON_THE_WALL = [
   { id: 'garba-2', name: 'Garba Till Late', at: { left: '4%', top: '5%', width: '43%', rotate: '-3deg' } },
-  { id: 'ragas-5', name: 'Monsoon Ragas', at: { left: '53%', top: '3%', width: '43%', rotate: '2deg' } },
+  { ...UNCLE, at: { left: '53%', top: '3%', width: '43%', rotate: '2deg' } },
   { id: SHOW.id, name: SHOW.name, at: { left: '40%', top: '39%', width: '50%', rotate: '-1deg' } },
 ];
 const MINE = 7;

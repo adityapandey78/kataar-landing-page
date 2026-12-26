@@ -1,15 +1,13 @@
 'use client';
 
 import { formatCount } from '@/common/helpers/format';
+import { CalledOff } from '@/modules/landing/components/called-off';
 import { Draw } from '@/modules/landing/components/draw';
-import { Foot } from '@/modules/landing/components/foot';
 import { HowItWorks } from '@/modules/landing/components/how-it-works';
 import { LiveTicket } from '@/modules/landing/components/live-ticket';
 import { NextNoon } from '@/modules/landing/components/next-noon';
 import { Noon } from '@/modules/landing/components/noon';
-import { NotHereYet } from '@/modules/landing/components/not-here-yet';
 import { OtherEnd } from '@/modules/landing/components/other-end';
-import { PersonDrawing } from '@/modules/landing/components/person';
 import { Strip } from '@/modules/landing/components/strip';
 import { WhatsOn } from '@/modules/landing/components/whats-on';
 import { useQueue, useYou, YouProvider } from '@/modules/landing/components/you';
@@ -19,15 +17,11 @@ import { seatWords } from '@/modules/landing/helpers/sale';
 import { useGlide } from '@/modules/landing/hooks/use-glide';
 import { useStops } from '@/modules/landing/hooks/use-stops';
 import { useWalk } from '@/modules/landing/hooks/use-walk';
-import '@/modules/landing/landing.css';
 import '@/modules/landing/buyers.css';
-
-const LATER = ['Pass a ticket to a friend', 'Resell at face value or less', 'Hear when tickets come back'];
 
 /** For somebody who wants to see a show. The page is a queue, and they stand in it: from noon to the next noon, until nobody is ahead. */
 export const BuyersPage = () => (
   <YouProvider>
-    <PersonDrawing />
     <main className="landing">
       <Noon />
       <HowItWorks />
@@ -35,11 +29,10 @@ export const BuyersPage = () => (
       <Draw />
       <YourTurn />
       <LiveTicket />
-      <NotHereYet posters={LATER} />
+      <CalledOff />
       <OtherEnd />
       <NextNoon />
     </main>
-    <Foot />
     <YourStrip />
   </YouProvider>
 );

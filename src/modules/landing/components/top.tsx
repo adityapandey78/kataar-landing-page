@@ -1,38 +1,41 @@
+'use client';
+
 import Link from 'next/link';
-import { appLink } from '@/common/helpers/app-link';
-import { Logo } from '@/modules/landing/components/logo';
-import { OpenStore } from '@/modules/landing/components/open-store';
+import { usePathname } from 'next/navigation';
+import { APP_IS_OPEN, appLink } from '@/common/helpers/app-link';
+import { Logo, Mark } from '@/modules/landing/components/logo';
+import { useGroundUnder, useWayDown } from '@/modules/landing/hooks/use-header';
 
-const Home = ({ href }: { href: string }) => (
-  <Link href={href} aria-label="Kataar" className="flex min-h-11 shrink-0 items-center">
-    <Logo className="h-7 w-auto lg:h-8" />
-  </Link>
-);
+const BUYERS = { links: [['/organizers', 'Sell tickets'], ...(APP_IS_OPEN ? [[appLink('/tickets'), 'My tickets']] : [])], main: [appLink('/explore'), 'Find an event'] };
+const ORGANIZERS = { links: [['/', 'For buyers'], ...(APP_IS_OPEN ? [[appLink('/login'), 'Log in']] : [])], main: [appLink('/signup'), 'Open your store'] };
 
-export const BuyersTop = () => (
-  <header className="top">
-    <Home href="/" />
-    <nav aria-label="Main">
-      <Link href={appLink('/explore')} className="max-sm:!hidden">
-        Find an event
-      </Link>
-      <Link href="/organizers">Sell tickets</Link>
-      <Link href={appLink('/sign-in?next=%2Ftickets')} className="top-main">
-        Sign in
-      </Link>
-    </nav>
-  </header>
-);
-
-export const OrganizersTop = () => (
-  <header className="top">
-    <Home href="/organizers" />
-    <nav aria-label="Main">
-      <Link href={appLink('/explore')} className="max-sm:!hidden">
-        Find an event
-      </Link>
-      <Link href={appLink('/login')}>Log in</Link>
-      <OpenStore className="top-main min-w-0" />
-    </nav>
-  </header>
-);
+/** Stays at the top of every page, in the colour of what is under it. On a phone it leaves on the way down, and is back on the way up. */
+export function Top() {
+  const path = usePathname();
+  const ground = useGroundUnder(path);
+  const { away, down } = useWayDown();
+  const { links, main } = path === '/organizers' ? ORGANIZERS : BUYERS;
+  return (
+    <header className={`top ${ground}`} data-away={away} data-down={down}>
+      <div className="wide top-in">
+        <Link href="/" aria-label="Kataar" className="top-logo">
+          <Logo />
+          <Mark />
+        </Link>
+        <nav aria-label="Main">
+          <Link href="/everything" aria-current={path === '/everything' ? 'page' : undefined}>
+            What you get
+          </Link>
+          {links.map(([href, name]) => (
+            <Link key={name} href={href!} className="top-more">
+              {name}
+            </Link>
+          ))}
+          <Link href={main[0]!} className="top-main">
+            {main[1]}
+          </Link>
+        </nav>
+      </div>
+    </header>
+  );
+}

@@ -24,7 +24,7 @@ export const movesLess = () => !matchMedia(MOVES).matches;
 /** The stretch of scroll that plays something, in the words of ScrollTrigger. */
 export interface Stretch {
   trigger: Element;
-  start: string;
+  start: string | (() => string);
   end: string;
 }
 
@@ -56,11 +56,12 @@ export function useScrollScene<T extends HTMLElement>(play: (scene: T, screen: S
   return target;
 }
 
-/** A held scene that is higher than the screen shows its lower end before it stops, over the queue at the edge. */
+/** A held scene that is higher than the room between the header and the queue at the edge shows its lower end before it stops. */
 function holdWhole(hold: HTMLElement): () => void {
   if (!hold.matches('.hold')) return () => {};
   const measure = () => {
-    const room = document.documentElement.clientHeight - (document.querySelector<HTMLElement>('.strip')?.offsetHeight ?? 0);
+    hold.style.setProperty('--over', '0px');
+    const room = document.documentElement.clientHeight - (document.querySelector<HTMLElement>('.strip')?.offsetHeight ?? 0) - Number.parseFloat(stopOf(hold));
     hold.style.setProperty('--over', `${Math.max(0, hold.firstElementChild!.clientHeight - room)}px`);
   };
   measure();
@@ -68,8 +69,10 @@ function holdWhole(hold: HTMLElement): () => void {
   return () => ScrollTrigger.removeEventListener('refreshInit', measure);
 }
 
+const stopOf = (hold: HTMLElement) => getComputedStyle(hold.firstElementChild!).top;
+
 /** Where a held scene stops, for the start of a stretch. */
-export const whereHeld = (hold: HTMLElement) => () => `top -${Number.parseFloat(hold.style.getPropertyValue('--over'))}px`;
+export const whereHeld = (hold: HTMLElement) => () => `top ${stopOf(hold)}`;
 
 /** Each of these happens by itself and as a whole once the scroll has come to its part of the stretch, and is undone above it. */
 export function happenAt(stretch: Stretch, moments: [part: number, happens: gsap.core.Animation][]): void {
