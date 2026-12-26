@@ -1,0 +1,82 @@
+@layer components {
+  .tag,
+  .scene-label {
+    padding: 0.35rem 0.7rem 0.4rem;
+    background: var(--ink-paper);
+    color: var(--ink-black);
+    font-size: 1.0625rem;
+    font-weight: 800;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+  .tag {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 0.6rem);
+    translate: -50%;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: calc(50% - 0.4rem);
+      border: 0.4rem solid transparent;
+      border-top-color: var(--ink-paper);
+    }
+  }
+
+  /* One scene with its words. On a desktop everything in it is measured in `em`: a ninetieth of the width, or less if the screen is low */
+  .scene {
+    position: relative;
+    width: 100%;
+    padding: 2.5rem 1.25rem 0;
+  }
+  .scene-topic {
+    margin-bottom: 0.9rem;
+    font-size: 1.1875rem;
+    font-weight: 800;
+  }
+  .scene-text > .lead {
+    margin-top: 1.25rem;
+  }
+  .scene-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    min-height: 3.25rem;
+    margin-top: 1.75rem;
+    font-weight: 700;
+  }
+  .scene-note {
+    margin-top: 1rem;
+    max-width: 31rem;
+    font-weight: 600;
+  }
+  @media (width >= 64rem) {
+    .scene {
+      max-width: 90em;
+      margin-inline: auto;
+      padding: 3em 3em 0;
+      font-size: clamp(0.71rem, min(1.111vw, 1.778svh), 1.2rem);
+      .headline {
+        font-size: 4.95em;
+      }
+      .lead,
+      .scene-topic {
+        font-size: 1.375em;
+      }
+      .lead {
+        max-width: 23.3em;
+      }
+    }
+    .scene-note {
+      font-size: max(1em, 0.9375rem);
+    }
+  }
+  @media not ((width >= 64rem) and (height >= 42rem)) {
+    /* Where nothing is held, a scene is as high as it needs to be */
+    .pinned-wide > .scene {
+      min-height: 0;
+    }
+  }
+}

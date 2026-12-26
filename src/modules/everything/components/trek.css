@@ -1,0 +1,188 @@
+@layer components {
+  .trek {
+    padding-bottom: 98vw;
+    overflow: visible clip;
+    > .scene-text,
+    > ul,
+    > .trek-flag {
+      position: relative;
+      z-index: 1;
+    }
+  }
+  .trek-hill {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 100vw;
+    height: 190vw;
+    translate: -50%;
+  }
+  .trek-sign,
+  .trek-flag {
+    position: relative;
+    width: 76%;
+    padding: 0.9rem 1.1rem 1rem;
+    background: var(--ink-yellow);
+    font-weight: 600;
+    line-height: 1.28;
+    > b {
+      display: block;
+      margin-bottom: 0.25em;
+      font-size: 1.625rem;
+      font-weight: 400;
+      line-height: 1;
+    }
+  }
+  .trek-sign {
+    margin-top: 1.25rem;
+    &:nth-child(odd) {
+      margin-left: auto;
+    }
+    &::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 0.6rem;
+      height: 1.25rem;
+      background: var(--ink-yellow);
+    }
+  }
+  .trek-flag {
+    width: fit-content;
+    margin-top: 1.5rem;
+    white-space: nowrap;
+    &::before {
+      content: '';
+      position: absolute;
+      right: -0.5rem;
+      top: 0;
+      width: 0.5rem;
+      height: 7rem;
+      background: var(--ink-black);
+    }
+  }
+  .trek-visitor {
+    --trek-unit: 2.67vw;
+    position: absolute;
+    left: 52vw;
+    bottom: calc(-7 * var(--trek-unit));
+    font-size: var(--trek-unit);
+    > svg:first-child {
+      height: 42em;
+      width: auto;
+    }
+    .trek-bag {
+      position: absolute;
+      left: -14.5em;
+      top: 12em;
+      width: 20.5em;
+      max-width: none;
+      overflow: visible;
+    }
+    > .stamp {
+      position: absolute;
+      left: -2.6em;
+      top: 13.4em;
+      padding: 0.2em 0.4em 0.28em;
+      border-color: #1a0009;
+      outline-color: var(--color-rani);
+      background: var(--color-rani);
+      color: #1a0009;
+      font-size: 2.1em;
+      font-weight: 400;
+      line-height: 1;
+    }
+  }
+  .trek-labels {
+    position: absolute;
+    left: -12.6em;
+    top: 18.2em;
+    display: grid;
+    gap: 0.45em;
+    justify-items: start;
+    > .scene-label {
+      padding: 0.33em 0.65em 0.38em;
+      font-size: 1.15em;
+      &:nth-child(odd) {
+        rotate: -1.6deg;
+      }
+      &:nth-child(even) {
+        rotate: 1.6deg;
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    .trek {
+      height: 55em;
+      padding-bottom: 0;
+      .headline {
+        width: 10em;
+      }
+      /* The signs stand on the hill, not in the list */
+      > ul {
+        position: static;
+      }
+      + .crowd {
+        margin-top: 0.75em;
+      }
+    }
+    .trek-hill {
+      height: 45em;
+    }
+    .trek-sign,
+    .trek-flag {
+      position: absolute !important;
+      width: 13em;
+      margin: 0;
+      padding: 1em 1.2em 1.1em;
+      font-size: max(1.0625em, 0.8125rem);
+      > b {
+        font-size: 1.65em;
+      }
+    }
+    .trek-sign {
+      &:nth-child(1) {
+        left: 37.8%;
+        top: 25em;
+        width: 18.8em;
+      }
+      &:nth-child(2) {
+        left: 64.3%;
+        top: 32em;
+        width: 12.2em;
+      }
+      &:nth-child(3) {
+        right: 4%;
+        top: 26.5em;
+        width: 12.6em;
+      }
+      &:nth-child(odd) {
+        margin: 0;
+      }
+      &::after {
+        height: 5.6em;
+      }
+    }
+    .trek-flag {
+      right: 12.4em;
+      top: 8.4em;
+      width: auto;
+      padding: 0.8em 1em 0.9em;
+      > b {
+        font-size: 1.4em;
+      }
+      &::before {
+        right: -0.5em;
+        width: 0.5em;
+        height: 10em;
+      }
+    }
+    .trek-visitor {
+      z-index: 1;
+      left: 19em;
+      bottom: -8.2em;
+      font-size: inherit;
+    }
+  }
+}

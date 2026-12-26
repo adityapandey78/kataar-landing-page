@@ -1,0 +1,92 @@
+@layer components {
+  /* Wears the class of the section under it, and with it its colours */
+  .site-header {
+    position: sticky;
+    z-index: 30;
+    top: 0;
+    height: var(--header-height);
+    box-shadow: 0 2px 0 var(--header-line, transparent);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease,
+      transform 200ms var(--ease-out);
+    &[data-scrolled='true'] {
+      --header-line: var(--ground-text);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      white-space: nowrap;
+      > a {
+        display: flex;
+        align-items: center;
+        height: 2.75rem;
+        background: linear-gradient(var(--curtain) 0 0) 0 calc(100% - 0.3rem) / 0 0.3rem no-repeat;
+        transition: background-size 160ms var(--ease-out);
+      }
+      > a:hover,
+      > [aria-current] {
+        background-size: 100% 0.3rem;
+      }
+      > .site-header-action {
+        height: 2.5rem;
+        padding-inline: 0.75rem;
+        border-radius: 0.5rem;
+        background: var(--ground-text);
+        color: var(--ground);
+      }
+    }
+  }
+  .site-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+  }
+  .site-header-logo {
+    display: flex;
+    align-items: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    > svg {
+      width: auto;
+      height: 1.5rem;
+    }
+    > :last-child {
+      display: none;
+    }
+  }
+  @media (width < 64rem) {
+    .site-header[data-going-down='true']:not(:focus-within) {
+      transform: translateY(calc(-100% - 2px));
+    }
+    .site-header-extra {
+      display: none !important;
+    }
+  }
+  @media (width < 24rem) {
+    /* No room for the whole name beside two links */
+    .site-header-logo > :first-child {
+      display: none;
+    }
+    .site-header-logo > :last-child {
+      display: block;
+    }
+  }
+  @media (width >= 64rem) {
+    .site-header nav {
+      gap: 2.25rem;
+      font-size: 1.0625rem;
+      > .site-header-action {
+        padding-inline: 1rem;
+      }
+    }
+    .site-header-logo > svg {
+      height: 1.75rem;
+    }
+  }
+}

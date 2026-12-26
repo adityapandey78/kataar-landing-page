@@ -1,0 +1,211 @@
+@layer components {
+  .show-finder {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--header-height));
+    overflow: clip;
+    h1 {
+      font-size: clamp(2.75rem, 11.9vw, 4.5rem);
+      > span {
+        display: block;
+        color: var(--ink-maroon);
+      }
+    }
+    .queue {
+      flex: 1;
+      min-height: 21.6rem;
+      margin-top: 0.25rem;
+      /* What the words leave of the screen */
+      font-size: clamp(10px, (100svh - 26rem) / 34.5, 16px);
+      --queue-start: 4.9em;
+    }
+    .poster-holder {
+      animation: lift 420ms var(--ease-out) calc(var(--index) * 55ms) backwards;
+    }
+  }
+  .show-finder-text {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding: 0.9rem 1.25rem 0;
+    > .lead {
+      margin-top: 0.6rem;
+      font-size: 1.0625rem;
+    }
+  }
+  .show-finder-note {
+    margin-top: 0.15rem;
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.32;
+    text-wrap: pretty;
+  }
+  .show-finder-filters {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.9rem;
+    .switch-name {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.35rem;
+      font-size: 1rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .switch {
+      width: 4.6em;
+      height: 2.5em;
+      border-radius: 0.6em;
+      background: var(--ink-black);
+      box-shadow: none;
+      font-size: 0.8125rem;
+      &::before {
+        inset: 0.3em auto 0.3em 0.3em;
+        width: 1.9em;
+        border-radius: 0.4em;
+        background: var(--ink-paper);
+      }
+      &:checked {
+        background: var(--ink-pink);
+      }
+      &:checked::before {
+        background: var(--ink-black);
+        transform: translateX(2.1em);
+      }
+    }
+  }
+  .show-finder-summary {
+    margin-top: 0.4rem;
+    font-weight: 700;
+    line-height: 1.32;
+  }
+  .queue-track {
+    position: absolute;
+    inset: 0;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-left: 4.2em;
+    .shows > li {
+      scroll-snap-align: start;
+    }
+  }
+  .queue-reason {
+    bottom: 17.6em;
+    font-size: 1.25em;
+    /* Over the middle of whoever it is about, in type that is a quarter larger */
+    left: calc(var(--queue-start) + var(--page-margin) + (var(--place) * 17 + 7.8) * 0.8em);
+    animation: fade 200ms ease 300ms backwards;
+  }
+  .queue-visitor {
+    position: absolute;
+    left: -3.4em;
+    bottom: -2em;
+    pointer-events: none;
+    > svg {
+      width: auto;
+      height: 27em;
+    }
+    > .tag {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    .show-finder {
+      min-height: var(--scene-height);
+      font-size: clamp(0.71rem, min(1.111vw, (100svh - var(--header-height)) / 52.75), 1.2rem);
+      h1 {
+        /* The second line ends before the switches on a small laptop too */
+        font-size: min(6.1em, 7.6vw - 0.75rem);
+      }
+      .queue-track {
+        /* Past the visitor, who stands before the first place */
+        scroll-padding-left: calc(var(--queue-start) + var(--page-margin));
+      }
+      .queue {
+        min-height: 34.5em;
+        margin-top: 0;
+        --queue-start: 14.6em;
+        font-size: inherit;
+      }
+    }
+    .show-finder-text {
+      display: grid;
+      grid-template: 'title switches' auto 'title says' auto 'say note' 1fr / 1fr 19.2em;
+      height: 17.4em;
+      padding: 1.3em calc(var(--page-margin) + 3rem) 0;
+      > h1 {
+        grid-area: title;
+      }
+      > .lead {
+        grid-area: say;
+        max-width: 32em;
+        margin-top: 0;
+        font-size: max(1.375em, 1rem);
+      }
+    }
+    .show-finder-filters {
+      grid-area: switches;
+      display: grid;
+      margin-top: 0.4em;
+      .switch-name {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.8em;
+        min-height: 0;
+        height: 2.4em;
+        font-size: 1.375em;
+      }
+      .switch {
+        font-size: 0.727em;
+      }
+    }
+    .show-finder-summary {
+      grid-area: says;
+      margin-top: 0.3em;
+      font-size: max(1.0625em, 0.9375rem);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .show-finder-note {
+      grid-area: note;
+      margin-top: 0.2em;
+      font-size: max(1.0625em, 0.9375rem);
+      font-weight: 500;
+      line-height: 1.3;
+    }
+    .queue-visitor {
+      z-index: 3;
+      left: calc(1.4em + var(--page-margin));
+      bottom: -13em;
+      > svg {
+        height: 41em;
+      }
+      > .tag {
+        display: block;
+        bottom: calc(100% - 0.4em);
+        font-size: 1.125em;
+      }
+    }
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (height >= 42rem) {
+      /* Here the scroll moves the queue. The same words as in `constants/media.ts` */
+      .queue-track {
+        overflow: visible;
+      }
+    }
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(24%);
+    opacity: 0;
+  }
+}

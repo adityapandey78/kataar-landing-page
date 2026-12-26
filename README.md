@@ -25,6 +25,7 @@ Then open http://localhost:3200.
 
 | Command | Use |
 |---|---|
+| `pnpm format` | Prettier over the whole repository |
 | `pnpm lint`, `pnpm typecheck`, `pnpm test` | Rules, types and unit tests |
 | `pnpm build` and then `pnpm test:e2e` | Walks through every page in Chrome, as a phone and as a desktop |
 
@@ -39,21 +40,59 @@ Two settings are optional. They are read when the site is built, so build again 
 
 ## Where things are
 
-- `src/app`: the addresses.
-- `src/modules/landing`: the pages, their parts, and the numbers behind them in `helpers`.
-- `src/modules/help`: the questions and answers, all in `constants.ts`, and their page.
-- `src/common`: what comes from the app's own design: buttons, the posters, the sounds, the city list.
+```
+src/app                 the addresses, and nothing else
+src/common              what several pages need; it knows none of them
+src/modules/buyers      the page /
+src/modules/organizers  the page /organizers
+src/modules/everything  the page /everything
+src/modules/help        the page /help
+scripts                 the check of the rules below
+e2e                     the browser tests
+```
 
-The header and the footer are in `src/app/layout.tsx`, so every page has them. The header takes the colour of the section under it, from the names in `helpers/grounds.ts`.
+`common` and every module have the same folders inside, and only those they need:
+
+| Folder | Holds |
+|---|---|
+| `pages` | One component per address. It puts the scenes in order |
+| `components` | One scene or part per file, with its `.css` beside it |
+| `hooks` | What needs React: the scroll, a timer, what a visitor pressed |
+| `helpers` | Plain functions and rules, with their tests in `__test__` |
+| `constants` | Words, numbers and texts that have a name |
+| `types` | Types and interfaces, in a file named after the folder that uses them |
+| `services` | Calls to an API. There is none yet, because these pages call none |
+
+`common/styles` holds the inks, the grounds of the sections and what every scene shares.
+
+## Rules
+
+`pnpm lint` refuses what breaks them. They are the rules of the app's own repository.
+
+- A module never imports another module. What two of them need moves to `common`.
+- Imports begin with `@/`. Types stand in `types`, tests in `__test__`.
+- No fixed word in the logic: `SALE_STAGE.HELD`, not `'held'`. Tests write the word itself, so that a changed constant fails them.
+- Functions are arrow functions, `if` has braces, and no function is longer than 110 lines.
+- Names say what a thing is for: a verb for a function, `is`, `has` or `can` for a yes or no. A comment says why, never what.
+- The control library is imported in `common/components/aria` only, and loaded after the page.
+
+`pnpm format` runs Prettier over everything.
+
+## When the app changes
 
 `/everything` and `/help` say only what is built. When something new works in the app, add it there, and take it off the list of what is missing.
 
-Colours and type are the app's. When one of them changes there, change it here too.
+Inks and type are the app's. The inks stand in `common/constants/ink.ts` and `common/styles/inks.css`, and a test compares the two.
 
 ## How things move
 
 The scroll plays every scene, forwards and back, with [GSAP](https://gsap.com) and its ScrollTrigger. [Lenis](https://lenis.dev) makes a mouse wheel glide.
 
-- `hooks/use-scroll-scene.ts` sets a scene up. Some scenes stay on the screen while they play: they stand in a `.hold` (`landing.css`), which is plain `position: sticky`.
-- The scroll changes only `transform` and `opacity`, and the shape of the curtain. Closed and open it is drawn with the same points (`helpers/curtain.ts`). Headings and buttons are never hidden by a scene.
+- `common/hooks/use-scroll-scene.ts` sets a scene up. Some scenes stay on the screen while they play: they stand in a `.pinned` (`common/styles/page.css`), which is plain `position: sticky`.
+- The scroll changes only `transform` and `opacity`, and the shape of the curtain. Closed and open it is drawn with the same points (`modules/buyers/helpers/curtain.ts`). Headings and buttons are never hidden by a scene.
 - With reduced motion, and without JavaScript, nothing is held and every scene stands there finished.
+
+## Licence
+
+All rights reserved. The code is public so that people can read it, and it is not open source: nobody may copy, change, distribute or use it without written permission.
+The words that count are in [LICENSE](LICENSE).

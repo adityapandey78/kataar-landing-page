@@ -1,0 +1,75 @@
+@layer components {
+  .ground-yellow,
+  .ground-blue,
+  .ground-black,
+  .ground-pink,
+  .ground-violet,
+  .ground-paper {
+    background: var(--ground);
+    color: var(--ground-text);
+    --curtain: var(--ink-pink);
+    --band: var(--ink-amber);
+    --visitor-body: var(--ink-pink);
+    :focus-visible {
+      outline-color: var(--ground-text);
+    }
+  }
+  .ground-yellow {
+    --ground: var(--ink-yellow);
+    --ground-text: var(--ink-black);
+    --band: var(--ink-black);
+    --visitor-head: var(--ink-black);
+  }
+  .ground-blue {
+    --ground: var(--ink-blue);
+    --ground-text: var(--ink-paper);
+    --visitor-head: var(--ink-paper);
+  }
+  .ground-black {
+    --ground: var(--ink-black);
+    --ground-text: var(--ink-paper);
+    --visitor-head: var(--ink-paper);
+  }
+  .ground-pink {
+    --ground: var(--ink-pink);
+    --ground-text: var(--ink-black);
+    --curtain: var(--ink-paper);
+    --band: var(--ink-black);
+    --visitor-head: var(--ink-black);
+    --visitor-body: var(--ink-black);
+  }
+  .ground-violet {
+    --ground: var(--ink-violet);
+    --ground-text: var(--ink-paper);
+    --visitor-head: var(--ink-paper);
+  }
+  .ground-paper {
+    --ground: var(--ink-paper);
+    --ground-text: var(--ink-black);
+    --band: var(--ink-black);
+    --visitor-head: var(--ink-black);
+  }
+
+  .btn.btn-dark,
+  .btn.btn-paper {
+    box-shadow:
+      inset 0 1px 0 var(--edge),
+      0 4px 0 var(--lip);
+    &:active {
+      box-shadow:
+        inset 0 1px 0 var(--edge),
+        0 0 0 var(--lip);
+    }
+  }
+  .btn.btn-dark {
+    --face: var(--ink-black);
+    --lip: rgb(0 0 0 / 0.45);
+    --edge: rgb(255 255 255 / 0.28);
+  }
+  .btn.btn-paper {
+    --face: var(--ink-paper);
+    --lip: rgb(0 0 0 / 0.4);
+    --edge: #fff;
+    color: var(--ink-black);
+  }
+}

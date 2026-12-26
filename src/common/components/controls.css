@@ -1,13 +1,12 @@
-/* A select and a switch, as in the app. */
 @layer components {
   .drop-button {
     display: flex;
     align-items: center;
     text-align: left;
     padding-right: 2.75rem;
-  }
-  .drop-button {
-    background-image: linear-gradient(45deg, #0000 50%, currentColor 50%), linear-gradient(-45deg, #0000 50%, currentColor 50%);
+    background-image:
+      linear-gradient(45deg, #0000 50%, currentColor 50%),
+      linear-gradient(-45deg, #0000 50%, currentColor 50%);
     background-position:
       right 1.375rem center,
       right 1rem center;
@@ -43,7 +42,7 @@
     opacity: 0;
     transform: translateY(-4px);
   }
-  .drop > [role="dialog"] {
+  .drop > [role='dialog'] {
     outline: none;
   }
   .drop-title {
@@ -71,7 +70,7 @@
     font-weight: 700;
   }
   .drop-option[data-selected]::after {
-    content: "";
+    content: '';
     position: absolute;
     top: 50%;
     right: 1rem;
@@ -167,7 +166,7 @@
     transition: background-color 140ms ease;
   }
   .switch::before {
-    content: "";
+    content: '';
     position: absolute;
     inset: 0.25rem auto 0.25rem 0.25rem;
     width: 1.375rem;

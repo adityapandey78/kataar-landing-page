@@ -1,0 +1,28 @@
+@layer components {
+  .load-test {
+    display: flex;
+    flex-direction: column;
+  }
+  .load-test-picture {
+    flex: 1;
+    min-height: 52svh;
+    position: relative;
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .load-test-text {
+    display: grid;
+    gap: 1.25rem 4rem;
+    padding-block: 1.5rem 3rem;
+  }
+  @media (width >= 64rem) {
+    .load-test-text {
+      grid-template-columns: 1.45fr 1fr;
+      align-items: start;
+    }
+  }
+}

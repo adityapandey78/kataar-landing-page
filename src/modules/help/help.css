@@ -1,13 +1,10 @@
-/* Help: somebody holds up each group of questions, and one of them a letter to us. */
-
 @layer components {
-  .board-name {
+  .topic-board {
     display: grid;
     place-items: center;
     text-align: center;
   }
 
-  /* The letter */
   .contact {
     position: relative;
     overflow: clip;
@@ -15,24 +12,24 @@
     h1 {
       font-size: 3.6rem;
     }
-    .say {
+    .lead {
       margin-top: 0.8rem;
     }
   }
-  .contact-small {
+  .contact-note {
     max-width: 24rem;
     margin-top: 0.75rem;
     font-weight: 600;
     line-height: 1.35;
   }
-  .writes {
+  .letter-holder {
     margin-top: 4.6rem;
     > svg {
       top: -3.5rem;
       height: 25rem;
       clip-path: inset(0 0 72% 0);
     }
-    > .held {
+    > .held-thing {
       rotate: 1.6deg;
     }
     .hand {
@@ -46,13 +43,18 @@
   .envelope {
     position: relative;
     padding: 1.5rem 1.25rem 2.4rem;
-    /* By air mail */
     &::before {
-      content: "";
+      content: '';
       position: absolute;
       inset: auto 0 0;
       height: 0.7em;
-      background: repeating-linear-gradient(115deg, #e5371f 0 1.4em, #f8f3ea 1.4em 2.4em, #2440e0 2.4em 3.8em, #f8f3ea 3.8em 4.8em);
+      background: repeating-linear-gradient(
+        115deg,
+        var(--ink-red) 0 1.4em,
+        var(--ink-paper) 1.4em 2.4em,
+        var(--ink-blue) 2.4em 3.8em,
+        var(--ink-paper) 3.8em 4.8em
+      );
     }
     h2 {
       max-width: 7em;
@@ -67,38 +69,36 @@
     place-items: center;
     width: 3.2em;
     height: 3.9em;
-    background: #f8b617;
-    outline: 0.35em dotted #f8f3ea;
+    background: var(--ink-yellow);
+    outline: 0.35em dotted var(--ink-paper);
     outline-offset: -0.17em;
-    --curtain: #a80f47;
     > svg {
       width: 1.8em;
       height: auto;
     }
   }
-  .envelope-says {
+  .envelope-text {
     max-width: 25em;
     margin-top: 0.9em;
     font-weight: 600;
     line-height: 1.32;
     text-wrap: pretty;
   }
-  .envelope-none {
+  .envelope-no-address {
     font-size: 1.125rem;
   }
-  /* As large as it can be on one line */
-  .address {
+  .envelope-address {
     display: block;
     width: fit-content;
     margin-top: 0.5em;
-    font-size: min(1.75rem, 135vw / var(--long));
+    font-size: min(1.75rem, 135vw / var(--letter-count));
     line-height: 1.2;
     white-space: nowrap;
     text-decoration: underline;
     text-decoration-thickness: 0.06em;
     text-underline-offset: 0.14em;
   }
-  .envelope-press {
+  .envelope-buttons {
     display: flex;
     flex-wrap: wrap;
     gap: 0.8rem;
@@ -106,7 +106,7 @@
   }
 
   /* On a phone one of them holds all the names */
-  .askers {
+  .topic-links {
     margin: 6.4rem 0 0;
     padding-bottom: 2.4rem;
     li:not(:first-child) :is(.holder > svg, .hand) {
@@ -117,27 +117,26 @@
       height: 24rem;
       clip-path: inset(0 0 72% 0);
     }
-    .board-name {
+    .topic-board {
       height: 3.45rem;
-      background: #0a090b;
-      color: #f8f3ea;
+      background: var(--ink-black);
+      color: var(--ink-paper);
       font-size: 1.5rem;
       &:focus-visible {
-        outline-color: #f8f3ea;
+        outline-color: var(--ink-paper);
         outline-offset: -4px;
       }
     }
   }
   @media (hover: hover) {
-    .askers .board-name:hover {
+    .topic-links .topic-board:hover {
       text-decoration: underline;
       text-decoration-thickness: 0.07em;
       text-underline-offset: 0.18em;
     }
   }
 
-  /* The questions */
-  .asks {
+  .topic {
     overflow: clip;
     padding: 2.2rem 1.25rem 3rem;
     dl {
@@ -157,7 +156,7 @@
       text-wrap: pretty;
     }
   }
-  .asker {
+  .topic-holder {
     width: 16rem;
     margin: 0 auto 2.2rem;
     padding-top: 3.7rem;
@@ -166,33 +165,32 @@
       height: 24rem;
       clip-path: inset(0 0 72% 0);
     }
-    .board-name {
+    .topic-board {
       padding: 0.42em 0.4em 0.55em;
       font-size: 2.4rem;
       line-height: 0.98;
     }
   }
-
   @media (width >= 64rem) {
     .contact {
-      min-height: calc(100svh - var(--stays));
+      min-height: var(--scene-height);
       padding: 2.4em max(3em, 50% - 42em) 0;
       font-size: clamp(0.71rem, min(1.111vw, 1.778svh), 1.2rem);
       h1 {
         font-size: 6.75em;
       }
-      .say {
+      .lead {
         font-size: 1.375em;
       }
     }
-    .contact-words {
+    .contact-text {
       width: 34em;
     }
-    .contact-small {
+    .contact-note {
       max-width: 24em;
       font-size: max(1em, 0.9375rem);
     }
-    .writes {
+    .letter-holder {
       position: absolute;
       right: max(4.5em, 50% - 40.5em);
       top: 7em;
@@ -230,18 +228,18 @@
         width: 2.9em;
       }
     }
-    .envelope-says {
+    .envelope-text {
       font-size: max(1.125em, 0.9375rem);
     }
-    .envelope-none {
+    .envelope-no-address {
       max-width: 21em;
       font-size: 1.375em;
     }
-    .address {
+    .envelope-address {
       margin-top: 0.4em;
-      font-size: min(2.9em, 62em / var(--long));
+      font-size: min(2.9em, 62em / var(--letter-count));
     }
-    .askers {
+    .topic-links {
       position: absolute;
       inset: auto max(3em, 50% - 42em) 0;
       margin: 0;
@@ -265,20 +263,20 @@
           clip-path: none;
         }
       }
-      .board-name {
+      .topic-board {
         height: 4.2em;
         padding: 0 0.4em 0.15em;
         background: var(--ground);
-        color: var(--on);
+        color: var(--ground-text);
         font-size: 1.75em;
         line-height: 0.98;
         &:focus-visible {
-          outline-color: var(--on);
+          outline-color: var(--ground-text);
         }
       }
     }
 
-    .asks {
+    .topic {
       position: relative;
       --edge: max(3em, 50% - 42em);
       min-height: 27em;
@@ -296,7 +294,7 @@
         font-size: max(1.1875em, 1rem);
       }
     }
-    .asker {
+    .topic-holder {
       position: absolute;
       left: var(--edge);
       top: 1.7em;
@@ -310,12 +308,12 @@
       }
       /* As tall as the questions are long */
       &::before {
-        content: "";
+        content: '';
         position: absolute;
         inset: 20em calc(50% - 4.12em) 0;
         background: linear-gradient(90deg, #0000 70%, rgb(10 9 11 / 0.28) 0) var(--body);
       }
-      .board-name {
+      .topic-board {
         font-size: 3.1em;
       }
     }

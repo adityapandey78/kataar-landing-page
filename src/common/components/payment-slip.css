@@ -1,0 +1,18 @@
+@layer components {
+  .payment-slip {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    font-weight: 700;
+    > p {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5em;
+    }
+    > :last-child {
+      margin-top: auto;
+      font-size: 1.3em;
+      font-weight: 800;
+    }
+  }
+}

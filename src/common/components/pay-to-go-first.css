@@ -1,0 +1,165 @@
+@layer components {
+  .pay-to-go-first {
+    --pavement: var(--ink-dark-blue);
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    padding-top: 2.5rem;
+    .show-date {
+      color: var(--ink-paper);
+    }
+    .show-visitors .show-date {
+      color: var(--ink-pink);
+    }
+    .show-paying {
+      z-index: 2;
+      .show-date {
+        color: var(--ink-yellow);
+      }
+    }
+    h2 {
+      font-size: clamp(3.25rem, 13.7vw, 5rem);
+    }
+    .lead {
+      margin-top: 0.9rem;
+    }
+    .queue {
+      margin-top: 3rem;
+      font-size: clamp(10px, 3.31vw, 16px);
+      /* On a phone the big one is in sight, and somebody before it */
+      --queue-start: calc(100vw - 86.3em);
+    }
+  }
+  .pay-text {
+    padding-inline: 1.25rem;
+  }
+  .pay-controls {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem 1.4em;
+    margin-top: 1.4em;
+    > output {
+      min-height: 2.6em;
+      font-size: 1.1875rem;
+      font-weight: 800;
+      line-height: 1.3;
+      text-wrap: pretty;
+    }
+  }
+  .pay-note {
+    font-weight: 600;
+    a {
+      white-space: nowrap;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+  .sunglasses {
+    position: absolute;
+    left: 50%;
+    bottom: 31.75em;
+    width: 5.3em;
+    translate: -50%;
+  }
+  .money {
+    position: absolute;
+    left: 50%;
+    bottom: 5em;
+    translate: -50%;
+    display: flex;
+    flex-direction: column-reverse;
+    > span {
+      display: flex;
+      gap: 0.14em;
+      padding-bottom: 0.14em;
+      border-radius: 0.25em;
+      background: #b87606;
+      translate: -0.5em;
+      transition:
+        transform 160ms var(--ease-in-out),
+        opacity 80ms ease 80ms;
+      &:nth-child(even) {
+        translate: 0.7em;
+      }
+      &:nth-child(3n) {
+        translate: 0.1em;
+      }
+      &[data-fallen='false'] {
+        transform: translateY(6em);
+        opacity: 0;
+      }
+    }
+    i {
+      display: grid;
+      place-items: center;
+      width: 3.66em;
+      height: 1.59em;
+      border-radius: 0.14em;
+      background:
+        linear-gradient(var(--ink-paper) 0 0) 50% / 1.38em 100% no-repeat,
+        linear-gradient(90deg, var(--ink-amber) 80%, var(--ink-ochre) 0);
+      color: var(--ink-black);
+      font-size: 1.45em;
+      font-style: normal;
+      font-weight: 800;
+      line-height: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .money > [data-fallen='true'] {
+      animation: rain 260ms var(--ease-drop) calc(var(--fall-order) * 40ms) backwards;
+    }
+  }
+  @media (width >= 64rem) {
+    .pay-to-go-first {
+      font-size: var(--queue-unit);
+      min-height: var(--scene-height);
+      padding-top: 3.2em;
+      h2 {
+        font-size: 6.2em;
+      }
+      .lead {
+        max-width: 26em;
+        margin-top: 0.3em;
+        font-size: max(1.25em, 1rem);
+      }
+      .queue {
+        flex: 1;
+        margin-top: 0;
+        font-size: inherit;
+        --queue-start: 2.8em;
+      }
+      /* Room for the tag over the visitor's head */
+      &:has(.tag) .queue {
+        margin-top: 4.4em;
+      }
+    }
+    .pay-text {
+      display: grid;
+      grid-template-columns: 49em 1fr;
+      gap: 2em;
+      padding-inline: calc(var(--page-margin) + 3rem);
+    }
+    .pay-controls {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+      > .btn {
+        min-width: 14.5rem;
+      }
+      > output {
+        font-size: max(1.1875em, 1rem);
+      }
+    }
+    .pay-note {
+      margin-top: 1em;
+      font-size: max(1em, 0.9375rem);
+    }
+  }
+}
+
+@keyframes rain {
+  from {
+    transform: translateY(-34em);
+    opacity: 0;
+  }
+}

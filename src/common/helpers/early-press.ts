@@ -13,12 +13,14 @@ declare global {
 }
 
 /** Runs in the page before all other code. */
-export const BEFORE_THE_CODE = `for (const type of ['pointerdown', 'keydown', 'click'])
+export const EARLY_PRESS_SCRIPT = `for (const type of ['pointerdown', 'keydown', 'click'])
   addEventListener(type, ({ target }) => { window.lastPress = { button: target.closest?.('button'), type, at: performance.now() } }, true)`;
 
-export function answerPress(button: HTMLButtonElement | null): void {
+export const replayEarlyPress = (button: HTMLButtonElement | null): void => {
   const press = window.lastPress;
-  if (!button || press?.button !== button || performance.now() - press.at > EXPECTED_MS) return;
+  if (!button || press?.button !== button || performance.now() - press.at > EXPECTED_MS) {
+    return;
+  }
   window.lastPress = undefined;
   if (press.type === 'click') {
     // Not while React is still at work
@@ -26,16 +28,16 @@ export function answerPress(button: HTMLButtonElement | null): void {
     return;
   }
   // Still under the finger. The library does not take a click whose start it has not heard, so it gets a whole one
-  const thisPress = new AbortController();
-  const { signal } = thisPress;
-  button.addEventListener('pointerdown', () => thisPress.abort(), { signal });
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  button.addEventListener('pointerdown', () => listeners.abort(), { signal });
   button.addEventListener(
     'click',
-    (half) => {
-      thisPress.abort();
-      half.stopPropagation();
+    (click) => {
+      listeners.abort();
+      click.stopPropagation();
       button.click();
     },
     { signal },
   );
-}
+};

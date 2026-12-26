@@ -1,0 +1,165 @@
+@layer components {
+  .event-search-text {
+    display: grid;
+    gap: 0.9rem;
+    padding: 2.25rem 1.25rem;
+    .headline {
+      font-size: clamp(2.75rem, 11.9vw, 4rem);
+    }
+  }
+
+  /* A ticket as wide as the page */
+  .event-search {
+    --word-height: 4.75rem;
+    --arrow-size: 2.75rem;
+    display: grid;
+    position: relative;
+    overflow: clip;
+    padding: 0.5rem 1.25rem 0;
+    background: var(--ink-paper);
+    color: var(--ink-black);
+    --color-ink: var(--ink-black);
+    label,
+    [data-rac] > :first-child {
+      margin: 0;
+    }
+  }
+  .event-search-field {
+    container-type: inline-size;
+    min-width: 0;
+    /* The field comes after the page, and must not push it down */
+    height: calc(1.5rem + var(--word-height) + 2.5rem);
+    padding-top: 0.9rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+    .drop-button {
+      --word-room: calc(100cqw - var(--arrow-size) - 1rem);
+      display: block;
+      position: relative;
+      height: calc(var(--word-height) + 0.75rem);
+      min-height: 0;
+      padding: 0;
+      border-bottom: 4px solid var(--ink-black);
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+      cursor: pointer;
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        bottom: 0.75rem;
+        width: var(--arrow-size);
+        height: var(--arrow-size);
+        background: var(--ink-black);
+      }
+      &::after {
+        background: var(--ink-paper);
+        clip-path: polygon(27% 38%, 73% 38%, 50% 67%);
+      }
+      &:is([data-hovered], [data-pressed], [aria-expanded='true'])::before {
+        background: var(--ink-violet);
+      }
+      &[aria-expanded='true']::after {
+        rotate: 180deg;
+      }
+      &:focus-visible {
+        outline: 4px solid var(--ink-black);
+        outline-offset: 2px;
+      }
+    }
+  }
+  .event-search-in {
+    display: none;
+    font-family: var(--font-display);
+    line-height: 1;
+  }
+  .event-search-stub {
+    display: grid;
+    position: relative;
+    margin: 1.25rem -1.25rem 0;
+    padding: 1.25rem 1.25rem 1.75rem;
+    border-top: 4px dashed var(--ink-black);
+    /* Bitten out where it is torn off */
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      top: calc(-1rem - 2px);
+      left: -1rem;
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      background: var(--ground);
+    }
+    &::after {
+      left: auto;
+      right: -1rem;
+    }
+    .btn {
+      min-height: 4rem;
+      font-size: 1.25rem;
+      white-space: nowrap;
+    }
+  }
+  @media (width >= 64rem) {
+    .event-search-text {
+      grid-template-columns: auto minmax(0, 34rem);
+      justify-content: space-between;
+      align-items: end;
+      gap: 3rem;
+      padding: 2.5rem calc(var(--page-margin) + 3rem) 2.25rem;
+      .headline {
+        font-size: min(5.5vw, 5.5rem);
+        white-space: nowrap;
+      }
+    }
+    .event-search {
+      --word-height: clamp(5rem, 8.4vw, 8.25rem);
+      --arrow-size: 3.25rem;
+      --lower-edge: clamp(1.75rem, 2.4vw, 2.5rem);
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.12fr) auto;
+      align-items: end;
+      padding: 1.5rem 0 0 calc(var(--page-margin) + 3rem);
+    }
+    .event-search-field {
+      height: calc(1.5rem + var(--word-height) + 0.75rem);
+      margin-bottom: var(--lower-edge);
+      padding-top: 0;
+    }
+    .event-search-in {
+      display: block;
+      margin-bottom: calc(var(--lower-edge) + 0.75rem + var(--word-height) * 0.14 - 0.235em);
+      padding: 0 2.2vw 0 2vw;
+      font-size: min(3.6vw, 3.5rem);
+    }
+    .event-search-stub {
+      align-self: stretch;
+      align-items: end;
+      margin: -1.5rem 0 0 2.5vw;
+      padding: 0 calc(var(--page-margin) + 3rem) var(--lower-edge) 2.5vw;
+      border: 0;
+      border-left: 4px dashed var(--ink-black);
+      &::before,
+      &::after {
+        top: -1.25rem;
+        left: calc(-1.25rem - 2px);
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+      /* Out of the section that comes next */
+      &::after {
+        top: auto;
+        right: auto;
+        bottom: -1.25rem;
+        background: var(--ink-blue);
+      }
+      .btn {
+        min-height: clamp(4rem, 5.4vw, 5.25rem);
+        padding-inline: min(2.2vw, 2rem);
+        font-size: min(1.7vw, 1.5rem);
+      }
+    }
+  }
+}

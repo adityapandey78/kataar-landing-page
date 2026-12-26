@@ -1,0 +1,34 @@
+@layer components {
+  /* Where it stands says how high it may be, and how wide: `--word-height` and `--word-room` */
+  .big-word {
+    /* In em. Only a hollow word is not measured */
+    --word-width: 3.6;
+    display: block;
+    width: var(--word-room);
+    height: var(--word-height);
+    overflow: visible;
+    font-size: min(var(--word-height), var(--word-room) / var(--word-width));
+    font-weight: 800;
+    font-stretch: 75%;
+    letter-spacing: 0.04em;
+    fill: var(--ink-black);
+    text {
+      transform-origin: 0 86%;
+    }
+  }
+  .big-word-outlined {
+    letter-spacing: 0.06em;
+    text {
+      stroke: var(--ink-black);
+      stroke-width: 0.05em;
+      stroke-linejoin: round;
+      paint-order: stroke;
+    }
+  }
+  .big-word-hollow {
+    fill: var(--ink-paper);
+  }
+  .big-word-two-lines {
+    font-size: min(var(--word-height) * 0.54, var(--word-room) / var(--word-width));
+  }
+}

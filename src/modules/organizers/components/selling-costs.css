@@ -1,0 +1,44 @@
+@layer components {
+  .selling-costs {
+    padding-block: 3.5rem 4rem;
+    overflow: clip;
+  }
+  .selling-costs-answers {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+    > div {
+      padding: 1.5rem 1.5rem 1.75rem;
+      background: var(--ink-paper);
+      color: var(--ink-black);
+      rotate: -0.8deg;
+      &:nth-child(even) {
+        rotate: 0.9deg;
+      }
+    }
+    dt {
+      font-size: 1.1875rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    > div > .selling-costs-short {
+      font-size: 4rem;
+      font-weight: 400;
+      line-height: 1;
+    }
+    dd {
+      margin-top: 0.75rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+  }
+  @media (width >= 64rem) {
+    .selling-costs-answers {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      > div > .selling-costs-short {
+        font-size: min(3.8vw, 4rem);
+      }
+    }
+  }
+}

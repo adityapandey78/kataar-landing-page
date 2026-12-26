@@ -1,42 +1,51 @@
 'use client';
-import { type CSSProperties, type ReactNode, type RefObject, useCallback, useEffect, useState } from 'react';
+
+import {
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import { Button } from 'react-aria-components/Button';
+import { I18nProvider } from 'react-aria-components/I18nProvider';
 import { Popover } from 'react-aria-components/Popover';
 import { placeUnder } from '@/common/helpers/drop-place';
-import { answerPress } from '@/common/helpers/early-press';
+import { replayEarlyPress } from '@/common/helpers/early-press';
+import { prefersReducedMotion } from '@/common/helpers/motion';
+import type { PopupProps } from '@/common/types/components';
 import '@/common/components/controls.css';
 
-/** Between a control and what opens at it. */
-const GAP = 6;
-/** Over the control, it also stays clear of the control's name. */
+const GAP_BELOW = 6;
+/** Over the control, the popup also stays clear of the control's name. */
 const GAP_ABOVE = 36;
 
-interface PopupProps {
-  /** The control it opens at. */
-  button: RefObject<HTMLButtonElement | null>;
-  /** Said at the top of the sheet on a phone, where the control is far away. */
-  title: string;
-  children: ReactNode;
-}
+/** Our language, whatever the device speaks. */
+export const AriaProviders = ({ children }: { children: ReactNode }) => (
+  <I18nProvider locale="en-IN">{children}</I18nProvider>
+);
 
-/** What opens at a control: under it, and on a phone a sheet from below. It stands in the library's `Select`, which opens and closes it. */
-export function DropPopup({ button, title, children }: PopupProps) {
-  const [place, setPlace] = useState<{ above: boolean; room?: number }>({ above: false });
+/** It stands in the library's `Select`, which opens and closes it. */
+export const DropPopup = ({ buttonRef, title, children }: PopupProps) => {
+  const [place, setPlace] = useState<{ isAbove: boolean; room?: number }>({ isAbove: false });
   // How much room it needs is only known when it is there
-  const shown = useCallback(
+  const placePopup = useCallback(
     (popup: HTMLElement | null) => {
-      if (popup) setPlace(makeRoom(button.current!, popup));
+      if (popup) {
+        setPlace(makeRoom(buttonRef.current!, popup));
+      }
     },
-    [button],
+    [buttonRef],
   );
   return (
     <Popover
-      ref={shown}
+      ref={placePopup}
       aria-label={title}
       data-over=""
       className="drop"
-      placement={place.above ? 'top start' : 'bottom start'}
-      offset={place.above ? GAP_ABOVE : GAP}
+      placement={place.isAbove ? 'top start' : 'bottom start'}
+      offset={place.isAbove ? GAP_ABOVE : GAP_BELOW}
       shouldFlip={false}
       style={{ '--room': place.room && `${place.room}px` } as CSSProperties}
     >
@@ -46,26 +55,41 @@ export function DropPopup({ button, title, children }: PopupProps) {
       {children}
     </Popover>
   );
-}
+};
 
-/** Moves the page if the popup has too little room under its control. A sheet has its own place. */
-function makeRoom(control: HTMLElement, popup: HTMLElement) {
+const makeRoom = (control: HTMLElement, popup: HTMLElement) => {
   const { scrollHeight, clientHeight, scrollTop } = document.documentElement;
-  const { scroll, ...place } = placeUnder(control.getBoundingClientRect(), { need: popup.offsetHeight, window: window.innerHeight, canScroll: scrollHeight - clientHeight - scrollTop });
+  const { scrollBy, isAbove, room } = placeUnder(control.getBoundingClientRect(), {
+    neededHeight: popup.offsetHeight,
+    windowHeight: window.innerHeight,
+    scrollableHeight: scrollHeight - clientHeight - scrollTop,
+  });
   // Asked of our styles, because the library's `position` is not the last one yet
   const isSheet = getComputedStyle(popup).getPropertyValue('--is-sheet') !== '';
-  if (!isSheet) window.scrollBy({ top: scroll, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  return place;
-}
+  if (!isSheet) {
+    window.scrollBy({ top: scrollBy, behavior: prefersReducedMotion() ? 'instant' : 'smooth' });
+  }
+  return { isAbove, room };
+};
 
-/** A button that shows what is chosen. */
-export function DropButton({ id, button, shown }: { id: string; button: RefObject<HTMLButtonElement | null>; shown: string }) {
-  useEffect(() => answerPress(button.current), [button]);
+export const DropButton = ({
+  id,
+  buttonRef,
+  valueText,
+  valueArt,
+}: {
+  id: string;
+  buttonRef: RefObject<HTMLButtonElement | null>;
+  valueText: string;
+  valueArt?: ReactNode;
+}) => {
+  useEffect(() => replayEarlyPress(buttonRef.current), [buttonRef]);
   return (
-    <Button ref={button} className="field drop-button">
-      <span id={`${id}-shown`} className="truncate">
-        {shown}
+    <Button ref={buttonRef} className="field drop-button">
+      {valueArt}
+      <span id={`${id}-shown`} className={valueArt ? 'sr-only' : 'truncate'}>
+        {valueText}
       </span>
     </Button>
   );
-}
+};

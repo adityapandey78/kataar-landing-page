@@ -1,0 +1,38 @@
+@layer components {
+  .message-page {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: calc(100svh - var(--header-height));
+    overflow: clip;
+    > .page-width {
+      position: relative;
+      z-index: 1;
+      padding-block: 2.5rem 4rem;
+    }
+    h1 {
+      max-width: 9em;
+      font-size: clamp(3.5rem, 10vw, 9rem);
+    }
+    .lead {
+      margin-block: 1.5rem 2rem;
+    }
+    > svg {
+      position: absolute;
+      right: 9vw;
+      bottom: -26vh;
+      height: 100vh;
+      width: auto;
+    }
+  }
+  @media (width < 64rem) {
+    .message-page {
+      align-items: start;
+      > svg {
+        right: 6vw;
+        bottom: -22svh;
+        height: 58svh;
+      }
+    }
+  }
+}

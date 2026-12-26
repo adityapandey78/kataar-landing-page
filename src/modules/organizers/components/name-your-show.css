@@ -1,0 +1,106 @@
+@layer components {
+  .name-your-show {
+    --pavement: var(--ink-dark-blue);
+    .show-date {
+      color: var(--ink-paper);
+    }
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--header-height));
+    overflow: clip;
+  }
+  .name-your-show-text {
+    display: grid;
+    gap: 0.75rem;
+    padding-block: 1rem 1.25rem;
+  }
+  .name-your-show-stage {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    .queue {
+      min-height: 0;
+      height: 34.5em;
+      margin-top: 1.5rem;
+      font-size: clamp(9px, 2.78vw, 16px);
+      --queue-start: 1em;
+    }
+  }
+  .name-your-show-form {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .name-your-show-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  @media (width < 64rem) {
+    .name-your-show .headline {
+      font-size: 10.4vw;
+    }
+  }
+  .show-name-input {
+    display: block;
+    width: 100%;
+    padding: 0.1em 0 0.14em;
+    border-bottom: 3px solid currentColor;
+    background: none;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    caret-color: var(--ink-pink);
+    &::placeholder {
+      color: var(--color-mute);
+      opacity: 1;
+    }
+    &:focus-visible {
+      outline: none;
+      border-color: var(--ink-pink);
+    }
+  }
+  @media (width >= 64rem) {
+    .name-your-show {
+      min-height: var(--scene-height);
+    }
+    .name-your-show-text {
+      padding-top: 1.5rem;
+      > .headline {
+        font-size: min(4.6vw, 4.5rem);
+      }
+      > .lead {
+        max-width: none;
+      }
+    }
+    .name-your-show-stage {
+      min-height: 25rem;
+      .queue {
+        position: absolute;
+        inset: 0;
+        container-type: size;
+        height: auto;
+        margin: 0;
+        --queue-start: calc(100vw - 36.4em);
+        --page-margin: min(0px, 45em - 50vw);
+        > * {
+          font-size: min(2.9cqh, 16px);
+        }
+      }
+    }
+    .show-name-input {
+      font-size: min(3.5vw, 3rem);
+    }
+    .name-your-show-form {
+      z-index: 1;
+      padding-top: 0.75rem;
+      margin-block: auto 9.5rem;
+      > * {
+        /* What the posters leave free */
+        max-width: min(34rem, 100vw - 42rem);
+      }
+    }
+  }
+}

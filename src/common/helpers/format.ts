@@ -1,11 +1,12 @@
 const LOCALE = 'en-IN';
+const COUNT_FORMAT = new Intl.NumberFormat(LOCALE);
+const RUPEE_FORMAT = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'INR' });
 
-export function formatCount(count: number): string {
-  return new Intl.NumberFormat(LOCALE).format(count);
-}
+export const formatCount = (count: number): string => COUNT_FORMAT.format(count);
 
-/** Seconds as m:ss, never below zero. */
-export function formatCountdown(seconds: number): string {
-  const left = Math.max(0, Math.floor(seconds));
-  return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
-}
+export const formatPaise = (paise: number): string => RUPEE_FORMAT.format(paise / 100);
+
+export const formatCountdown = (seconds: number): string => {
+  const secondsLeft = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}`;
+};

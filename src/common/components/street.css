@@ -1,0 +1,23 @@
+@layer components {
+  .street {
+    --visitor-head: var(--ink-paper);
+    position: relative;
+    container-type: size;
+  }
+  .street-wall {
+    position: absolute;
+    inset: 12cqh 0 44cqh;
+    background: repeating-linear-gradient(
+      90deg,
+      #1a2fb0 0 7cqh,
+      #4a65f5 7cqh 8.4cqh,
+      var(--ink-blue) 8.4cqh 37cqh
+    );
+    border-top: 2.6cqh solid var(--ink-dark-blue);
+  }
+  .street-pavement {
+    position: absolute;
+    inset: 56cqh 0 0;
+    background: var(--pavement, var(--ink-ochre));
+  }
+}

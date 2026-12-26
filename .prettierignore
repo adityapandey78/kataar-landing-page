@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+next-env.d.ts
+.next/
+test-results/
+playwright-report/
+
+# Prose. Prettier would pad every table to its longest cell
+*.md
