@@ -1,5 +1,7 @@
 /** The example on both pages. Nobody plays it: the name, the comic and the room are made up. Its poster and ticket paper are drawn from the id, which was chosen for the inks of the brand. */
 export const SHOW = { id: 'mummy-8', name: "Mummy, I'm On Stage", when: ['Fri 19 Feb 2027', '8:00 pm'], venue: 'The Back Room, Pune' };
+/** The other one, for whatever goes wrong or sells out: never the show that a visitor has named. */
+export const UNCLE = { id: 'uncle-172', name: 'Uncle Will Now Sing' };
 /** As in the app: a picture of a ticket is useless moments later. */
 export const TICKET_CODE_SECONDS = 30;
 

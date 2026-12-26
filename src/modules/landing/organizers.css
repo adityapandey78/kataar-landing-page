@@ -27,7 +27,7 @@
   .opening {
     display: flex;
     flex-direction: column;
-    min-height: 100svh;
+    min-height: calc(100svh - var(--top));
     overflow: clip;
   }
   .opening-words {
@@ -426,7 +426,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 100svh;
+    min-height: calc(100svh - var(--stays));
     padding-top: 3.5rem;
     > .sign {
       padding-inline: 1.25rem;
@@ -514,6 +514,146 @@
     .notices {
       grid-template-columns: repeat(4, 1fr);
       gap: 1.5rem;
+    }
+  }
+
+  /* One press, and the money goes back down the queue */
+  .refunds {
+    display: flex;
+    flex-direction: column;
+    overflow: clip;
+    > .scene {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+  }
+  .refund-question {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    > legend {
+      display: contents;
+    }
+    > p {
+      width: 100%;
+    }
+  }
+  .refund-proof {
+    display: grid;
+    gap: 0.7rem;
+    margin-top: 1.75rem;
+    font-weight: 600;
+    > p + p {
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+  }
+  .refund-room {
+    position: relative;
+    height: 21rem;
+    margin: 2rem -1.25rem 0;
+    > .bill {
+      position: absolute;
+      left: 1.25rem;
+      top: 0;
+      width: 8rem;
+      rotate: -3deg;
+      > .stamp {
+        top: 44%;
+        font-size: 1.375rem;
+      }
+    }
+    > ul {
+      position: absolute;
+      inset: 9rem 0 -8rem;
+      display: flex;
+      justify-content: space-evenly;
+      > li {
+        position: relative;
+        > svg {
+          height: 100%;
+          width: auto;
+        }
+        > .tag {
+          transition:
+            transform 160ms var(--ease-out),
+            opacity 160ms ease;
+          &::after {
+            left: calc(50% - 0.1rem);
+            width: 0.2rem;
+            height: 0.6rem;
+            border: 0;
+            background: #f8f3ea;
+          }
+        }
+        &:nth-child(even) > .tag {
+          bottom: calc(100% + 3.2rem);
+          &::after {
+            height: 3.2rem;
+          }
+        }
+        &[data-paid="false"] > .tag {
+          opacity: 0;
+          transform: translateY(-0.6rem);
+        }
+      }
+    }
+  }
+  @media (width < 64rem) {
+    .refund-room > ul {
+      padding-left: 9rem;
+      > li:nth-child(n + 4) {
+        display: none;
+      }
+      .tag {
+        font-size: 0.875rem;
+      }
+    }
+  }
+  @media (width >= 64rem) {
+    .refunds {
+      .scene-words {
+        width: 48em;
+        padding-top: 1em;
+      }
+      .headline {
+        max-width: 9em;
+      }
+    }
+    .refund-proof {
+      position: absolute;
+      right: 3em;
+      top: 4em;
+      width: 24em;
+      margin: 0;
+      font-size: max(1em, 0.9375rem);
+      > p:first-child {
+        font-size: 1.1875em;
+      }
+    }
+    .refund-room {
+      flex: 1 0 24em;
+      height: auto;
+      margin: 0 -3em;
+      > .bill {
+        left: 4em;
+        top: auto;
+        bottom: 3.5em;
+        width: 15em;
+        > .stamp {
+          font-size: 2.4em;
+        }
+      }
+      > ul {
+        inset: auto 1em -7em 22em;
+        height: 26em;
+        justify-content: space-between;
+        > li > .tag {
+          font-size: max(1.0625em, 0.8125rem);
+        }
+      }
     }
   }
 }

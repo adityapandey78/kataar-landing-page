@@ -1,16 +1,8 @@
 import type { CSSProperties } from 'react';
 import { fitType } from '@/common/helpers/poster-seed';
+import { shadeOf, SIGN_INKS } from '@/modules/landing/helpers/shade';
 
-const STEP = 0.014;
-const INKS = ['#ff3d7f', '#ffb84d', '#2440e0'];
-const STEPS_OF_EACH = 5;
-/** A hard shade that falls to the lower right, one ink after another, as sign painters do it. */
-const SHADE = INKS.flatMap((ink, i) =>
-  Array.from({ length: STEPS_OF_EACH }, (_, step) => {
-    const far = ((i * STEPS_OF_EACH + step + 1) * STEP).toFixed(3);
-    return `${far}em ${far}em 0 ${ink}`;
-  }),
-).join(', ');
+const SHADE = shadeOf(SIGN_INKS, 0.014, 5);
 const LETTERS = { glyph: 0.49, leading: 0.86 };
 
 /** Room for the letters, in parts of a hundred of the width. A phone gives them two or three lines. */

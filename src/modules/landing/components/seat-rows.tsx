@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { type Look, LOOKS } from '@/modules/landing/helpers/crowd';
 
 const CHAIR = 60;
-const PITCH = 66;
+export const PITCH = 66;
 /** Where the back of a chair begins, from the last row to the one next to us. */
 const ROWS = [96, 172, 248];
 const IN_ROW = 5;
@@ -14,6 +14,28 @@ interface Props {
   /** The visitor's, with its name over it. */
   mine?: { seat: number; name: string };
 }
+
+interface ChairProps {
+  left: number;
+  top: number;
+  fill: string;
+  who: Look | null;
+  className?: string;
+}
+
+/** A chair from behind, and whoever sits in it. */
+export const Chair = ({ left, top, fill, who, className = 'sits' }: ChairProps) => (
+  <>
+    {who && (
+      <g className={className}>
+        <svg x={left - 6} y={top - 68} width={72} height={104} viewBox="0 0 48 69.3">
+          <use href="#person" width="48" height="130" style={{ '--head': who.head, '--body': who.body } as CSSProperties} />
+        </svg>
+      </g>
+    )}
+    <rect x={left} y={top} width={CHAIR} height={64} rx={14} fill={fill} />
+  </>
+);
 
 function colourOf(mine: boolean, taken: boolean, chair: Props['chair']): string {
   if (mine) return LOOKS.rani;
@@ -30,14 +52,7 @@ export const SeatRows = ({ chair, sits, mine }: Props) => (
         const look = sits(seat);
         return (
           <g key={seat}>
-            {look && (
-              <g className={seat === mine?.seat ? 'sits sits-mine' : 'sits'}>
-                <svg x={left - 6} y={top - 68} width={72} height={104} viewBox="0 0 48 69.3">
-                  <use href="#person" width="48" height="130" style={{ '--head': look.head, '--body': look.body } as CSSProperties} />
-                </svg>
-              </g>
-            )}
-            <rect x={left} y={top} width={CHAIR} height={64} rx={14} fill={colourOf(seat === mine?.seat, look !== null, chair)} />
+            <Chair left={left} top={top} who={look} fill={colourOf(seat === mine?.seat, look !== null, chair)} className={seat === mine?.seat ? 'sits sits-mine' : 'sits'} />
             {seat === mine?.seat && (
               <g className="sat-name">
                 <path fill="#f8f3ea" d={`M${left - 3} ${top - 88}h66v34h-25l-8 9l-8-9h-25z`} />

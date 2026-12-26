@@ -10,7 +10,6 @@ import { MOVES } from '@/modules/landing/hooks/use-scroll-scene';
 const STEP = 0.15;
 /** Nobody runs in a queue, however fast somebody scrolls. */
 const STEP_MS = 340;
-const SETTLE_SECONDS = 0.2;
 
 /** The queue of a page takes a step for each new bit of it. Nobody goes backwards in a queue, so the way up changes nothing. */
 export function useWalk(onStep: () => void): void {
@@ -30,11 +29,6 @@ export function useWalk(onStep: () => void): void {
           step();
         },
       });
-      // A longer name, another font or an opened answer moves everything below it
-      const measure = gsap.delayedCall(SETTLE_SECONDS, () => ScrollTrigger.refresh()).pause();
-      const watcher = new ResizeObserver(() => measure.restart(true));
-      watcher.observe(document.body);
-      return () => watcher.disconnect();
     });
   });
 }

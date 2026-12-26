@@ -19,7 +19,8 @@ interface Props {
   people?: number;
 }
 
-const STAMPED = { duration: 0.16, ease: 'power3.out', paused: true };
+/** How a stamp comes down: at once, and as a whole. */
+export const STAMPED = { duration: 0.16, ease: 'power3.out', paused: true };
 const SITS_DOWN = { duration: 0.42, ease: 'power2.out', paused: true };
 const STEPS_TO_THE_DOOR = 4;
 /** Of a held scene. The rest of it is for looking at what is there now. */

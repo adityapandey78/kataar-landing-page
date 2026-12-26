@@ -8,7 +8,6 @@ import { Finder } from '@/modules/landing/components/finder';
 import { Person } from '@/modules/landing/components/person';
 import { hop, QueueLine } from '@/modules/landing/components/queue-line';
 import { Clock, Counter, Street } from '@/modules/landing/components/street';
-import { BuyersTop } from '@/modules/landing/components/top';
 import { useQueue } from '@/modules/landing/components/you';
 import { useScrollScene } from '@/modules/landing/hooks/use-scroll-scene';
 
@@ -31,8 +30,7 @@ export function Noon() {
     });
   });
   return (
-    <section ref={noon} data-first className="noon flex min-h-svh flex-col">
-      <BuyersTop />
+    <section ref={noon} data-first className="noon flex min-h-[calc(100svh-var(--top))] flex-col">
       <div className="wide relative z-10 pt-4 lg:pt-6">
         <h1 className="display text-[clamp(3.25rem,14.6vw,4.5rem)] lg:text-[min(7.5vw,17svh)]">
           Hours in the queue. <span className="block text-[#5c1537]">Place gone.</span>
