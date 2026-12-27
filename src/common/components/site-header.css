@@ -70,10 +70,10 @@
   }
   @media (width < 24rem) {
     /* No room for the whole name beside two links */
-    .site-header-logo > :first-child {
+    .site-header:has(nav > :nth-child(2)) .site-header-logo > :first-child {
       display: none;
     }
-    .site-header-logo > :last-child {
+    .site-header:has(nav > :nth-child(2)) .site-header-logo > :last-child {
       display: block;
     }
   }

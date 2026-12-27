@@ -1,0 +1,102 @@
+@layer components {
+  .first-screen {
+    display: grid;
+    min-height: calc(100svh - var(--header-height));
+    overflow: clip;
+    h1 {
+      grid-area: title;
+      font-size: clamp(2.5rem, min(16vw, 9.5svh), 8rem);
+      text-wrap: nowrap;
+    }
+    .btn {
+      grid-area: button;
+      justify-self: start;
+      margin-top: 1.5rem;
+      font-size: 1.1875rem;
+      font-weight: 800;
+    }
+    .poster-bringer {
+      grid-area: poster;
+      align-self: end;
+      /* Room for what they say */
+      margin-top: 3.25rem;
+    }
+  }
+  .first-screen-grid {
+    display: grid;
+    grid-template:
+      'title title' auto
+      'lead lead' auto
+      'button poster' auto
+      'note poster' 1fr / 1fr auto;
+    padding-top: 1.25rem;
+  }
+  .first-screen-words {
+    /* On a phone the poster stands beside the button */
+    display: contents;
+  }
+  .first-screen-shows,
+  .first-screen-untold {
+    display: block;
+  }
+  .first-screen-untold {
+    /* A sticker in the text's colour, and the letters are cut out of it */
+    width: fit-content;
+    margin: 0.08em 0 0.12em -0.1em;
+    padding: 0.04em 0.13em 0.16em 0.1em;
+    background: var(--ground-text);
+    color: var(--ground);
+    rotate: -1.5deg;
+  }
+  .first-screen-lead {
+    grid-area: lead;
+    max-width: 25em;
+    margin-top: 1.1rem;
+    font-weight: 500;
+    line-height: 1.32;
+    text-wrap: pretty;
+  }
+  .first-screen-note {
+    grid-area: note;
+    max-width: 9.5em;
+    margin-block: 1rem 2rem;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  @media (width >= 48rem) and (orientation: landscape) {
+    .first-screen {
+      h1 {
+        font-size: min(8.3vw, 14svh, 9.2rem);
+      }
+      .btn {
+        min-height: clamp(3.25rem, 9svh, 3.75rem);
+        margin-top: min(1.9rem, 4svh);
+        padding-inline: 1.9rem;
+        font-size: 1.375rem;
+      }
+      .poster-bringer {
+        margin: 2.75rem 5vw 0 0;
+      }
+    }
+    .first-screen-grid {
+      grid-template: 'words poster' / 1fr auto;
+    }
+    .first-screen-words {
+      display: block;
+      grid-area: words;
+      align-self: center;
+    }
+    .first-screen-shows {
+      display: inline;
+    }
+    .first-screen-lead {
+      margin-top: min(1.6rem, 3.5svh);
+      font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+    }
+    .first-screen-note {
+      max-width: none;
+      margin-block: 1.1rem 1rem;
+      font-size: 1.0625rem;
+    }
+  }
+}

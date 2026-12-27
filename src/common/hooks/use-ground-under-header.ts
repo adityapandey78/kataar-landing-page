@@ -11,15 +11,15 @@ const SECTIONS = GROUNDS.map(
 const HEADER_MIDDLE_PX = 28;
 
 const FIRST_GROUND: Readonly<Record<string, Ground>> = {
-  [ROUTE.BUYERS]: GROUND.YELLOW,
+  [ROUTE.BUYERS]: GROUND.VIOLET,
   [ROUTE.EVERYTHING]: GROUND.VIOLET,
   [ROUTE.SOON]: GROUND.YELLOW,
   [ROUTE.HELP]: GROUND.PINK,
 };
 const firstGroundOf = (path: string): Ground => FIRST_GROUND[path] ?? GROUND.BLACK;
 
-export const useGroundUnderHeader = (path: string): Ground => {
-  const [ground, setGround] = useState(() => firstGroundOf(path));
+export const useGroundUnderHeader = (path: string): { ground: Ground; isOverFirst: boolean } => {
+  const [under, setUnder] = useState({ ground: firstGroundOf(path), isOverFirst: true });
   useEffect(() => {
     const sections = [...document.querySelectorAll(SECTIONS)];
     let observer: IntersectionObserver | undefined;
@@ -37,9 +37,11 @@ export const useGroundUnderHeader = (path: string): Ground => {
           }
           // Of a scene inside a pinned one, the inner one is to be seen
           const topmost = sections.findLast((section) => sectionsUnderHeader.has(section));
-          setGround(
-            GROUNDS.find((name) => topmost?.classList.contains(name)) ?? firstGroundOf(path),
-          );
+          setUnder({
+            ground:
+              GROUNDS.find((name) => topmost?.classList.contains(name)) ?? firstGroundOf(path),
+            isOverFirst: !topmost || topmost === sections[0],
+          });
         },
         { rootMargin: `${-HEADER_MIDDLE_PX}px 0px ${HEADER_MIDDLE_PX + 1 - innerHeight}px 0px` },
       );
@@ -54,5 +56,5 @@ export const useGroundUnderHeader = (path: string): Ground => {
       observer?.disconnect();
     };
   }, [path]);
-  return ground;
+  return under;
 };

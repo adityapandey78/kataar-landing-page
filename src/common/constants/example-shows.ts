@@ -33,7 +33,7 @@ export const STADIUM_CONCERT: ExampleShow = {
 
 export const EXAMPLE_SHOWS: readonly ExampleShow[] = [
   {
-    id: 'rabbit-4',
+    id: 'rabbit-56',
     name: 'The Rabbit Is Late',
     day: '2027-01-16',
     dayLabel: 'Sat 16 Jan',
