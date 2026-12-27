@@ -7,6 +7,7 @@ import { CancelledShow } from '@/modules/buyers/components/cancelled-show';
 import { ClosingScene } from '@/modules/buyers/components/closing-scene';
 import { EventKinds } from '@/modules/buyers/components/event-kinds';
 import { EventSearch } from '@/modules/buyers/components/event-search';
+import { FirstScreen } from '@/modules/buyers/components/first-screen';
 import { HowBuyingWorks } from '@/modules/buyers/components/how-buying-works';
 import { SeatPicker } from '@/modules/buyers/components/seat-picker';
 import { SellInvite } from '@/modules/buyers/components/sell-invite';
@@ -18,6 +19,7 @@ export const BuyersPage = () => {
   useSmoothScroll();
   return (
     <main className="page">
+      <FirstScreen />
       <ShowFinder />
       <EventKinds />
       <EventSearch />

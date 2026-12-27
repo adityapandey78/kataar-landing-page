@@ -4,7 +4,7 @@ The pages that explain [Kataar](https://github.com/adityapandey78/kataar), a sit
 
 | Page | For |
 |---|---|
-| `/` | People who want to see a show. They walk along a queue of example shows, try to buy a better place in it, and pick a pretend seat |
+| `/` | People who want to see a show. Somebody holds up a poster, and below it they sift a queue of example shows, try to buy a better place in it, and pick a pretend seat |
 | `/organizers` | People who put on shows. They name one, and see it sell |
 | `/everything` | Both: all that Kataar does today, and the four things that it does not do yet |
 | `/help` | Everybody: contact, and short answers about finding, buying, refunds, selling and Kataar itself |

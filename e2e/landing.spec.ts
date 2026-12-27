@@ -9,6 +9,9 @@ const pressUntil = (button: Locator, seen: Locator) =>
     }
     await expect(seen).toBeVisible({ timeout: 1_000 });
   }).toPass();
+const headerOf = (page: Page) => page.getByRole('banner');
+const jumpTo = (page: Page, y: number) =>
+  page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
 const seatPicker = (page: Page) => page.getByRole('region', { name: 'Where would you sit?' });
 
 const chooseInSearch = async (
@@ -105,13 +108,55 @@ const switchOn = async (page: Page, name: string) => {
   }).toPass();
 };
 
+const areaOf = async (part: Locator) => {
+  const { width, height } = (await part.boundingBox())!;
+  return width * height;
+};
+
+test('the first screen is one message, one button and one small poster', async ({ page }) => {
+  await page.goto('/');
+  const screen = page.locator('.first-screen');
+  const title = screen.getByRole('heading', {
+    level: 1,
+    name: 'Find the shows nobody told you about.',
+  });
+  const poster = screen.locator('.poster');
+  for (const part of [
+    title,
+    screen.getByText(
+      'Kataar is a ticket site. The shows stand in a queue, big or small, and the soonest goes first.',
+    ),
+    screen.getByText('Not open yet. The shows are examples.'),
+    poster,
+  ]) {
+    await expect(part).toBeInViewport({ ratio: 0.95 });
+  }
+  await expect(screen.getByRole('link')).toHaveCount(1);
+  await expect(screen.getByRole('link', { name: 'Find an event' })).toBeInViewport({ ratio: 1 });
+  expect(await areaOf(poster)).toBeLessThan((await areaOf(title)) / 2);
+});
+
+test('the header says one thing on the first screen, and the rest below it', async ({ page }) => {
+  await page.goto('/');
+  const links = headerOf(page).getByRole('navigation', { name: 'Main' }).getByRole('link');
+  await expect(links).toHaveText(['Sell tickets']);
+  await expect(links).toBeVisible();
+  const below = await page
+    .locator('.show-finder')
+    .evaluate((next) => next.getBoundingClientRect().top);
+  await jumpTo(page, below + 100);
+  await jumpTo(page, below + 40);
+  await expect(headerOf(page).getByRole('link', { name: 'Find an event' })).toBeVisible();
+  await expect(headerOf(page).getByRole('link', { name: 'What you get' })).toBeVisible();
+  await jumpTo(page, 0);
+  await expect(links).toHaveText(['Sell tickets']);
+});
+
 test('a visitor asks for less, and whoever stays closes up without overtaking', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Find the show nobody told you about.' }),
-  ).toBeVisible();
+  await expect(page.getByRole('region', { name: "Only the ones you'd go to." })).toBeVisible();
   const everybody = (await readQueue(page, false)).map(({ name }) => name);
   expect(everybody).toHaveLength(9);
   await switchOn(page, 'This weekend');
@@ -128,13 +173,14 @@ test('a visitor asks for less, and whoever stays closes up without overtaking', 
   expect((await readQueue(page, false)).map(({ name }) => name)).toEqual(everybody);
 });
 
-test('on the first screen is a whole show: poster, city, price and date', async ({ page }) => {
+test('in front of the queue is a whole show: poster, city, price and date', async ({ page }) => {
   await page.goto('/');
+  await page.locator('.show-finder').evaluate((element) => element.scrollIntoView());
   const first = page.locator('.show-finder .shows > :first-child');
   for (const part of ['.poster', '.price-strip', '.show-date']) {
     await expect(first.locator(part)).toBeInViewport({ ratio: 0.9 });
   }
-  await expect(page.getByText(/^Not open yet\. These shows are examples/)).toBeInViewport({
+  await expect(page.getByText(/^These shows are examples/)).toBeInViewport({
     ratio: 1,
   });
 });
@@ -322,10 +368,7 @@ test('help answers in the open, and says how to reach somebody', async ({ page }
   ).toBeInViewport();
 });
 
-const headerOf = (page: Page) => page.getByRole('banner');
 const topOf = async (page: Page) => Math.round((await headerOf(page).boundingBox())!.y);
-const jumpTo = (page: Page, y: number) =>
-  page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), y);
 
 test('the header stays in reach, in the colour of what is under it', async ({ page, isMobile }) => {
   for (const path of ['/', '/organizers', '/everything']) {
@@ -349,8 +392,10 @@ test('the header stays in reach, in the colour of what is under it', async ({ pa
             ...document.querySelectorAll('main > *, main > .pinned > section'),
           ].filter((element) => {
             const { top, bottom } = element.getBoundingClientRect();
+            // A pinned section begins where the header ends, and hides the ground of its `.pinned`
+            const headerLine = element.parentElement!.matches('.pinned') ? 56 : 28;
             return (
-              top <= 28 &&
+              top <= headerLine &&
               bottom > 29 &&
               getComputedStyle(element).backgroundColor !== 'rgba(0, 0, 0, 0)'
             );
@@ -530,6 +575,8 @@ test('no page promises a price without a booking fee', async ({ page }) => {
 /** What moves with the scroll, and what it belongs to. */
 const SCENES = {
   '/': [
+    ['.first-screen', '.poster-bringer'],
+    ['.show-finder', '.show-finder :is(.poster-holder, .queue-track)'],
     ['.pay-to-go-first .queue', '.pay-to-go-first .poster-holder'],
     ['.frames', '.frame :is(.frame-poster, .frame-phone, .sitter, .stamp, .walks-in)'],
     ['.event-kinds', ':is(.curtain-cloths, .event-kinds-words svg, .stage-audience svg)'],
@@ -769,7 +816,7 @@ test.describe('without a script', () => {
       }
       for (const hidden of await page
         .locator(
-          ':is(.frame-poster, .stamp, .scene-label, .email-card, .full-price, .refund-everyone .tag, .hindi-letter, [data-sold="true"] td > b)',
+          ':is(.poster-bringer .tag, .frame-poster, .stamp, .scene-label, .email-card, .full-price, .refund-everyone .tag, .hindi-letter, [data-sold="true"] td > b)',
         )
         .all()) {
         await expect(hidden).toHaveCSS('opacity', '1');
@@ -779,7 +826,7 @@ test.describe('without a script', () => {
 });
 
 for (const [path, count] of [
-  ['/', 8],
+  ['/', 9],
   ['/organizers', 9],
   ['/everything', 11],
   ['/help', 6],

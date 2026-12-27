@@ -14,8 +14,9 @@ const MY_TICKETS_LINK = {
   href: demoLink(DEMO_ROLE.BUYER, APP_ROUTE.MY_TICKETS),
   name: 'My tickets',
 };
+const SELL_LINK = { href: ROUTE.ORGANIZERS, name: 'Sell tickets' };
 const BUYER_LINKS: HeaderLinks = {
-  links: [{ href: ROUTE.ORGANIZERS, name: 'Sell tickets' }, ...(HAS_DEMO ? [MY_TICKETS_LINK] : [])],
+  links: [SELL_LINK, ...(HAS_DEMO ? [MY_TICKETS_LINK] : [])],
   action: {
     href: demoLink(DEMO_ROLE.BUYER, APP_ROUTE.EXPLORE),
     name: HAS_DEMO ? 'Try the demo' : 'Find an event',
@@ -28,9 +29,10 @@ const ORGANIZER_LINKS: HeaderLinks = {
 
 export const SiteHeader = () => {
   const path = usePathname();
-  const ground = useGroundUnderHeader(path);
+  const { ground, isOverFirst } = useGroundUnderHeader(path);
   const { isScrolled, isGoingDown } = useScrollDirection();
-  const { links, action } = path === ROUTE.ORGANIZERS ? ORGANIZER_LINKS : BUYER_LINKS;
+  // The first screen of the buyers says one thing, and has its own button
+  const isOverFirstScreen = path === ROUTE.BUYERS && isOverFirst;
   return (
     <header
       className={`site-header ${ground}`}
@@ -43,22 +45,32 @@ export const SiteHeader = () => {
           <LogoMark />
         </Link>
         <nav aria-label="Main">
-          <Link
-            href={ROUTE.EVERYTHING}
-            aria-current={path === ROUTE.EVERYTHING ? 'page' : undefined}
-          >
-            What you get
-          </Link>
-          {links.map(({ href, name }) => (
-            <Link key={name} href={href} className="site-header-extra">
-              {name}
-            </Link>
-          ))}
-          <Link href={action.href} className="site-header-action">
-            {action.name}
-          </Link>
+          {isOverFirstScreen ? (
+            <Link href={SELL_LINK.href}>{SELL_LINK.name}</Link>
+          ) : (
+            <AllLinks path={path} />
+          )}
         </nav>
       </div>
     </header>
+  );
+};
+
+const AllLinks = ({ path }: { path: string }) => {
+  const { links, action } = path === ROUTE.ORGANIZERS ? ORGANIZER_LINKS : BUYER_LINKS;
+  return (
+    <>
+      <Link href={ROUTE.EVERYTHING} aria-current={path === ROUTE.EVERYTHING ? 'page' : undefined}>
+        What you get
+      </Link>
+      {links.map(({ href, name }) => (
+        <Link key={name} href={href} className="site-header-extra">
+          {name}
+        </Link>
+      ))}
+      <Link href={action.href} className="site-header-action">
+        {action.name}
+      </Link>
+    </>
   );
 };

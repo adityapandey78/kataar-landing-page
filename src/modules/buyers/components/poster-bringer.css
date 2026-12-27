@@ -1,0 +1,65 @@
+/* Measured in `em`, as the people in the queue are: the poster is 15.6 wide */
+@layer components {
+  .poster-bringer {
+    width: 15.6em;
+    height: 27em;
+    font-size: calc(min(37vw, 27svh) / 15.6);
+    .holder {
+      height: 100%;
+      > svg {
+        bottom: -2em;
+        height: 29em;
+      }
+    }
+    .held-thing {
+      position: absolute;
+      inset: auto 0 4em;
+      rotate: 2deg;
+    }
+    .poster {
+      aspect-ratio: 4 / 5;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    @media (width >= 48rem) and (orientation: landscape) {
+      font-size: calc(min(23vw, 37svh) / 15.6);
+    }
+  }
+  .poster-bringer-rising {
+    position: relative;
+    height: 100%;
+    > .tag {
+      font-size: clamp(1.0625rem, 0.9em, 1.5rem);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .poster-bringer-rising {
+      animation: look-then-rise 1.9s 250ms backwards;
+      > .tag {
+        animation: speak 1.9s 250ms backwards;
+      }
+    }
+  }
+}
+
+@keyframes look-then-rise {
+  0% {
+    transform: translateY(130%);
+    animation-timing-function: var(--ease-out);
+  }
+  /* Only the head is over the edge */
+  25%,
+  50% {
+    transform: translateY(85%);
+    animation-timing-function: var(--ease-in-out);
+  }
+}
+@keyframes speak {
+  0%,
+  27% {
+    opacity: 0;
+  }
+  33% {
+    opacity: 1;
+  }
+}

@@ -8,6 +8,7 @@ import { ShowQueue } from '@/common/components/show-queue';
 import { Switch } from '@/common/components/switch';
 import { GROUND } from '@/common/constants/ground';
 import { useScrollScene } from '@/common/hooks/use-scroll-scene';
+import type { SceneScreen } from '@/common/types/hooks';
 import {
   EXAMPLE_TODAY,
   SHOW_FILTERS,
@@ -31,15 +32,16 @@ export const ShowFinder = () => {
   const trackRef = useRef<HTMLDivElement>(null);
   const walkRef = useRef<ScrollTrigger>(null);
   const sceneRef = useScrollScene<HTMLElement>((section, { isWide, scrub }) => {
+    const zone = section.querySelector<HTMLElement>('.queue')!;
+    raisePosters(zone, scrub);
     // On a phone the finger moves the queue
     if (!isWide) {
       return;
     }
-    const zone = section.querySelector<HTMLElement>('.queue')!;
     const walk = gsap.timeline({
       scrollTrigger: {
         trigger: section,
-        start: 0,
+        start: 'top top',
         end: 'bottom 40%',
         scrub,
         invalidateOnRefresh: true,
@@ -79,17 +81,17 @@ export const ShowFinder = () => {
   };
 
   return (
-    <section ref={sceneRef} className={`${GROUND.YELLOW} show-finder`}>
+    <section
+      ref={sceneRef}
+      aria-labelledby="finder-title"
+      className={`${GROUND.YELLOW} show-finder`}
+    >
       <div className="show-finder-text">
-        <h1 className="display">
-          Find the show <span>nobody told you about.</span>
-        </h1>
-        <p className="lead">
-          Kataar is a ticket site. The shows stand in a queue, big or small, and the soonest goes
-          first.
-        </p>
+        <h2 id="finder-title" className="display">
+          Only the ones <span>you'd go to.</span>
+        </h2>
         <p className="show-finder-note">
-          Not open yet. These shows are examples, and in them today is {EXAMPLE_TODAY}.
+          These shows are examples, and in them today is {EXAMPLE_TODAY}.
         </p>
         <fieldset className="show-finder-filters">
           <legend className="sr-only">Show only</legend>
@@ -129,6 +131,19 @@ export const ShowFinder = () => {
         </span>
       </div>
     </section>
+  );
+};
+
+const raisePosters = (zone: HTMLElement, scrub: SceneScreen['scrub']): void => {
+  gsap.fromTo(
+    zone.querySelectorAll('.poster-holder'),
+    { yPercent: 24, opacity: 0 },
+    {
+      yPercent: 0,
+      opacity: 1,
+      stagger: 0.1,
+      scrollTrigger: { trigger: zone, start: 'top 95%', end: 'bottom bottom', scrub },
+    },
   );
 };
 

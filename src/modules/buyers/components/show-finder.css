@@ -4,7 +4,7 @@
     flex-direction: column;
     min-height: calc(100svh - var(--header-height));
     overflow: clip;
-    h1 {
+    h2 {
       font-size: clamp(2.75rem, 11.9vw, 4.5rem);
       > span {
         display: block;
@@ -16,11 +16,8 @@
       min-height: 21.6rem;
       margin-top: 0.25rem;
       /* What the words leave of the screen */
-      font-size: clamp(10px, (100svh - 26rem) / 34.5, 16px);
+      font-size: clamp(10px, (100svh - 22rem) / 34.5, 16px);
       --queue-start: 4.9em;
-    }
-    .poster-holder {
-      animation: lift 420ms var(--ease-out) calc(var(--index) * 55ms) backwards;
     }
   }
   .show-finder-text {
@@ -29,15 +26,10 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    padding: 0.9rem 1.25rem 0;
-    > .lead {
-      margin-top: 0.6rem;
-      font-size: 1.0625rem;
-    }
+    padding: 1.75rem 1.25rem 0;
   }
   .show-finder-note {
-    margin-top: 0.15rem;
-    font-size: 1.0625rem;
+    margin-top: 0.6rem;
     font-weight: 500;
     line-height: 1.32;
     text-wrap: pretty;
@@ -117,7 +109,7 @@
     .show-finder {
       min-height: var(--scene-height);
       font-size: clamp(0.71rem, min(1.111vw, (100svh - var(--header-height)) / 52.75), 1.2rem);
-      h1 {
+      h2 {
         /* The second line ends before the switches on a small laptop too */
         font-size: min(6.1em, 7.6vw - 0.75rem);
       }
@@ -134,17 +126,11 @@
     }
     .show-finder-text {
       display: grid;
-      grid-template: 'title switches' auto 'title says' auto 'say note' 1fr / 1fr 19.2em;
+      grid-template: 'title switches' auto 'title says' auto 'title note' 1fr / 1fr 19.2em;
       height: 17.4em;
       padding: 1.3em calc(var(--page-margin) + 3rem) 0;
-      > h1 {
+      > h2 {
         grid-area: title;
-      }
-      > .lead {
-        grid-area: say;
-        max-width: 32em;
-        margin-top: 0;
-        font-size: max(1.375em, 1rem);
       }
     }
     .show-finder-filters {
@@ -200,12 +186,6 @@
 }
 @keyframes fade {
   from {
-    opacity: 0;
-  }
-}
-@keyframes lift {
-  from {
-    transform: translateY(24%);
     opacity: 0;
   }
 }
